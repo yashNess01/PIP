@@ -1,0 +1,20 @@
+$kind: http-request
+description: "ADMIN. Send only what changes, plus the current version (optimistic locking: 409 if someone changed it meanwhile)."
+url: "http://localhost:8080/api/v1/partners/ZUDIO"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "rejectThresholdPct": 25.00,
+      "deactivationGuardPct": 20.00,
+      "summaryMode": "EVERY_RUN",
+      "version": {{partnerVersion}}
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 200 or 409', () => pm.expect(pm.response.code).to.be.oneOf([200, 409]));
+    language: text/javascript
+order: 3000

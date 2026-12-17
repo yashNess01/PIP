@@ -1,0 +1,4 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+901234561001,AMB-000,Ambient Product 0,Ambient,ELEC-AUD,"Speaker, model 0",1999.00,1499.00,INR,18,851822,EA,1,https://cdn.ambient.example/p0.jpg,ACTIVE,,
+901234561018,AMB-001,Ambient Product 1,Ambient,ELEC-AUD,"Speaker, model 1",2000.00,1800.00,INR,18,851822,EA,1,https://cdn.ambient.example/p1.jpg,ACTIVE,,
+901234561025,AMB-002,Ambient Product 2,Ambient,ELEC-AUD,"Speaker, model 2",2001.00,1801.00,INR,18,851822,EA,1,https://cdn.ambient.example/p2.jpg,ACTIVE,,

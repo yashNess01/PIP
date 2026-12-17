@@ -1,0 +1,7 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+,ZU-NUL-01,No GTIN (blank),Zudio,HOME-KITCHEN,,499.00,449.00,INR,18,392410,EA,1,https://cdn.zudio.example/zu-nul-01.jpg,ACTIVE,,
+905555000225,ZU-NUL-02,,,HOME-KITCHEN,,499.00,449.00,INR,18,392410,EA,1,https://cdn.zudio.example/zu-nul-02.jpg,ACTIVE,,
+905555000232,ZU-NUL-03,Blank price,Zudio,HOME-KITCHEN,,499.00,,INR,18,392410,EA,1,https://cdn.zudio.example/zu-nul-03.jpg,ACTIVE,,
+NULL,ZU-NUL-04,GTIN written as NULL,Zudio,HOME-KITCHEN,,499.00,449.00,INR,18,392410,EA,1,https://cdn.zudio.example/zu-nul-04.jpg,ACTIVE,,
+905555000256,ZU-NUL-05,MRP and price written as null,Zudio,HOME-KITCHEN,,null,null,INR,18,392410,EA,1,https://cdn.zudio.example/zu-nul-05.jpg,ACTIVE,,
+,,,,,,,,,,,,,,,,

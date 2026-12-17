@@ -1,0 +1,11 @@
+$kind: http-request
+description: ""
+url: "http://localhost:8080/api/v1/templates/rules"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));
+    language: text/javascript
+order: 3000

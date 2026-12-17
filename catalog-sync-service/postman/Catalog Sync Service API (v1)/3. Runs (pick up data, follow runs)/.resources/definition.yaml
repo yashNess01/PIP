@@ -1,0 +1,3 @@
+$kind: collection
+description: Trigger a pull from an API / S3 / folder partner, follow a run, read and export its rejects.
+order: 4000

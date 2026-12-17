@@ -1,0 +1,6 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+902000000311,STB-T031,Stabilo Sticky notes yellow,Stabilo,STAT-PAP,,60.00,50.00,INR,18,,EA,1,,ACTIVE,,
+902000000328,STB-T032,Stabilo Sticky notes pack of 5,Stabilo,STAT-PAP,,260.00,235.00,INR,18,,EA,1,,ACTIVE,,
+902000000335,STB-T033,Stabilo Index cards pack of 100,Stabilo,STAT-PAP,,140.00,125.00,INR,18,,EA,1,,ACTIVE,,
+902000000342,STB-T034,Stabilo Copier paper A4 500 sheets,Stabilo,STAT-PAP,,380.00,349.00,INR,18,,EA,1,,ACTIVE,,
+902000000359,STB-T035,Stabilo Craft paper assorted,Stabilo,STAT-PAP,,210.00,190.00,INR,18,,EA,1,,ACTIVE,,

@@ -1,0 +1,5 @@
+$kind: http-request
+description: "Only for result CONFIRMATION_REQUIRED, by the user who uploaded the file."
+url: "http://localhost:8080/api/v1/runs/{{runId}}/confirm"
+method: POST
+order: 8000

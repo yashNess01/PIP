@@ -1,0 +1,11 @@
+$kind: http-request
+description: Saves its version to {{partnerVersion}} (needed to update).
+url: "http://localhost:8080/api/v1/partners/ZUDIO"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));
+      pm.collectionVariables.set('partnerVersion', pm.response.json().version);
+    language: text/javascript
+order: 2000

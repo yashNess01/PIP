@@ -1,0 +1,44 @@
+# Laptop without Docker (the local profile): needs only MySQL. Files on disk, alerts in-process, secrets from
+# config / environment variables. Emails go out through Gmail SMTP; the only thing to set is SMTP_PASSWORD (the
+# Gmail App Password, never written in a file). Without it the app still starts and writes emails to data/mail.
+# EMAIL_DELIVERY=LOG writes emails to data/mail on purpose (no SMTP at all).
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+  mail:
+    host: ${SMTP_HOST:smtp.gmail.com}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USER:madymaheshwari2000@gmail.com}
+    password: ${SMTP_PASSWORD:}          # env only
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+catalog-sync:
+  notifications:
+    publisher: IN_PROCESS
+    email-delivery: ${EMAIL_DELIVERY:SMTP}
+    from-email: ${FROM_EMAIL:madymaheshwari2000@gmail.com}   # Gmail only sends as the logged-in account
+    ops-email: ${OPS_EMAIL:yash.maheshwari@ness.com}         # failure and quarantine alerts
+    smtp-password-missing: LOG   # no SMTP_PASSWORD: write emails to data/mail with a warning (other profiles: FAIL)
+  storage:
+    type: FILESYSTEM
+  secrets:
+    provider: LOCAL
+  aws:
+    enabled: false
+  partner-secrets:
+    "[catalog-sync/partners/FRESHMART]": ${FRESHMART_API_KEY:local-freshmart-key}
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:}
+# Partner API stub: FRESHMART's product API is served by the app itself at /stub/partners/FRESHMART/products.
+catalog-sync.partner-api-stub:
+  enabled: true
+  fail-status: ${PARTNER_API_STUB_FAIL_STATUS:0}   # e.g. 503 to simulate a partner outage (Review 2)
+# Built-in JWT issuer: POST /api/v1/auth/token with an API key returns a Bearer token (no identity provider needed).
+catalog-sync.security.token-issuer:
+  enabled: true
+  secret: ${LOCAL_JWT_SECRET:local-dev-only-jwt-secret-change-me-0123456789}
+  ttl: 60m

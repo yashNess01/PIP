@@ -1,0 +1,13 @@
+$kind: http-request
+description: Status, counts, top reasons, timings. Send again while IN_PROGRESS.
+url: "http://localhost:8080/api/v1/runs/{{runId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));
+      const r = pm.response.json();
+      console.log(r.status, JSON.stringify(r.counts));
+      pm.test('run finished', () => pm.expect(r.status).to.not.eql('IN_PROGRESS'));
+    language: text/javascript
+order: 3000

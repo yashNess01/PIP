@@ -1,0 +1,22 @@
+$kind: http-request
+name: Trigger a pull now (API / S3 / folder partner)
+description: Runs the partner's configured source now, same as the 02:00 IST nightly job. Try FRESHMART (partner API), PAPERCO (shared folder) or STABILO (S3). 202 lists the files being processed, 200 NO_FILES means the folder is empty or has nothing new (see skipped), 422 FOLDER_NOT_FOUND means the folder must be created, 409 RUN_IN_PROGRESS if the partner is already running.
+url: "http://localhost:8080/api/v1/runs"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "partnerCode": "PAPERCO"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200, 202 or 409', () => pm.expect(pm.response.code).to.be.oneOf([200, 202, 409]));
+      const b = pm.response.json();
+      console.log(b.message, JSON.stringify(b.files || []), JSON.stringify(b.skipped || []));
+      if (b.runId) { pm.collectionVariables.set('runId', b.runId); console.log('runId =', b.runId); }
+    language: text/javascript
+order: 1000

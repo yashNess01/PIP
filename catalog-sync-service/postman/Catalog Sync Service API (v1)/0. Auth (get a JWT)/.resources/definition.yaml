@@ -1,0 +1,3 @@
+$kind: collection
+description: Get a token first, from the built-in issuer (profiles local-fs and aws-dev).
+order: 1000

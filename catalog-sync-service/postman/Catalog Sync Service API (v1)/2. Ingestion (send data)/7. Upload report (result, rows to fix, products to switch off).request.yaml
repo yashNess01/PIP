@@ -1,0 +1,5 @@
+$kind: http-request
+description: "The same answer as a direct upload; use it after a 202."
+url: "http://localhost:8080/api/v1/runs/{{runId}}/report"
+method: GET
+order: 7000

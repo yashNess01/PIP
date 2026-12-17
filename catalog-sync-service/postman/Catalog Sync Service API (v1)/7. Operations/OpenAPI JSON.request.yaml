@@ -1,0 +1,11 @@
+$kind: http-request
+description: "No auth on local profiles. Swagger UI: http://localhost:8080/swagger-ui.html"
+url: "http://localhost:8080/v3/api-docs"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));
+    language: text/javascript
+order: 4000

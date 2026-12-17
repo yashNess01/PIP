@@ -1,0 +1,6 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+902000000212,STB-T021,Stabilo Gel pen blue,Stabilo,STAT-PEN,,60.00,55.00,INR,18,,EA,1,,ACTIVE,,
+902000000229,STB-T022,Stabilo Gel pen black,Stabilo,STAT-PEN,,60.00,55.00,INR,18,,EA,1,,ACTIVE,,
+902000000236,STB-T023,Stabilo Gel pen red,Stabilo,STAT-PEN,,60.00,55.00,INR,18,,EA,1,,ACTIVE,,
+902000000243,STB-T024,Stabilo Gel pen gold,Stabilo,STAT-PEN,,75.00,70.00,INR,18,,EA,1,,ACTIVE,,
+902000000250,STB-T025,Stabilo Gel pen set of 8,Stabilo,STAT-PEN,,440.00,399.00,INR,18,,EA,1,,ACTIVE,,

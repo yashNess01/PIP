@@ -1,0 +1,22 @@
+$kind: http-request
+description: Saves the new id to {{contactId}}.
+url: http://localhost:8080/api/v1/partners/ZUDIO/contacts
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Catalog Desk",
+      "email": "yashmaheshwari0807@gmail.com",
+      "notifySummary": true,
+      "notifyFailures": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 201 or 200', () => pm.expect(pm.response.code).to.be.oneOf([201, 200]));
+      pm.collectionVariables.set('contactId', pm.response.json().id);
+    language: text/javascript
+order: 5000

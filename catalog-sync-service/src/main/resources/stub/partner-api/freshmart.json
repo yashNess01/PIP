@@ -1,0 +1,12 @@
+{
+  "pages": [
+    [
+      { "gtin": "901725181220", "partner_sku": "FM-ATTA-5", "product_name": "Whole Wheat Atta 5 kg", "brand": "FreshMart", "category": "GROC-STAPLE", "mrp": "320.00", "price": "289.00", "unit_of_measure": "KG", "net_quantity": "5", "gst_rate": "0" },
+      { "gtin": "901725181237", "partner_sku": "FM-RICE-10", "product_name": "Basmati Rice 10 kg", "brand": "FreshMart", "category": "GROC-STAPLE", "mrp": "1150.00", "price": "999.00", "unit_of_measure": "KG", "net_quantity": "10", "gst_rate": "5" },
+      { "gtin": "901725181244", "partner_sku": "FM-CHIPS-1", "product_name": "Masala Chips 150 g", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "50.00", "price": "45.00", "unit_of_measure": "G", "net_quantity": "150", "gst_rate": "18" }
+    ],
+    [
+      { "gtin": "901725181251", "partner_sku": "FM-GHEE-1", "product_name": "Pure Ghee 1 L", "brand": "FreshMart", "category": "GROC-STAPLE", "mrp": "650.00", "price": "599.00", "unit_of_measure": "L", "net_quantity": "1", "gst_rate": "12" }
+    ]
+  ]
+}

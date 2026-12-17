@@ -1,0 +1,6 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+905555000110,ZU-REJ-01,Bad check digit (R-GTIN-CHECKDIGIT),Zudio,HOME-KITCHEN,,499.00,449.00,INR,18,392410,EA,1,https://cdn.zudio.example/zu-rej-01.jpg,ACTIVE,,
+905555000126,ZU-REJ-02,Price above MRP (R-PRICE-ABOVE-MRP),Zudio,HOME-KITCHEN,,499.00,599.00,INR,18,392410,EA,1,https://cdn.zudio.example/zu-rej-02.jpg,ACTIVE,,
+905555000133,ZU-REJ-03,US dollars (R-CURRENCY),Zudio,HOME-KITCHEN,,499.00,449.00,USD,18,392410,EA,1,https://cdn.zudio.example/zu-rej-03.jpg,ACTIVE,,
+905555000140,ZU-REJ-04,Unknown category (R-CATEGORY),Zudio,FASHION-TOPS,,499.00,449.00,INR,18,392410,EA,1,https://cdn.zudio.example/zu-rej-04.jpg,ACTIVE,,
+905555000157,ZU-REJ-05,Discontinued before launch (R-DATE-ORDER),Zudio,HOME-KITCHEN,,499.00,449.00,INR,18,392410,EA,1,https://cdn.zudio.example/zu-rej-05.jpg,ACTIVE,2026-06-01,2026-05-01

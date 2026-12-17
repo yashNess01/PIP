@@ -1,0 +1,21 @@
+$kind: http-request
+description: "mode=validate: parses and validates the file and returns the full report (200). No product is written, no lock, max 20 per partner per hour."
+url: "http://localhost:8080/api/v1/ingestions/uploads?partnerCode=ZUDIO&mode=validate"
+method: POST
+queryParams:
+  partnerCode: "ZUDIO"
+  mode: validate
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src: "sample-files/ambient_full_valid_and_rejects.csv"
+      description: Path relative to Postman's working directory (Settings > General), set it to the project folder.
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));
+      pm.test('status VALIDATED', () => pm.expect(pm.response.json().status).to.eql('VALIDATED'));
+    language: text/javascript
+order: 1000

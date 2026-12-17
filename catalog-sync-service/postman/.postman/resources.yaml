@@ -1,0 +1,14 @@
+# Use this workspace to collaborate
+workspace:
+  id: bc14dfb3-2324-40b7-882b-4724993f5aec
+
+localResources:
+  environments: []
+  collections:
+    - ../Catalog Sync Service API (v1)
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../Catalog Sync Service API (v1): ee41c080-6ee3-4ff9-867a-1787893d39ed

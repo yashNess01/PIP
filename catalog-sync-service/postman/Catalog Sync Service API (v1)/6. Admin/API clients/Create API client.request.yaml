@@ -1,0 +1,25 @@
+$kind: http-request
+description: Returns the new key once (saved to {{newApiKey}}). Role ADMIN, OPERATOR, VIEWER or PARTNER (with partnerCode). A fresh clientId is generated each time (postman-<timestamp>).
+url: "http://localhost:8080/api/v1/api-clients"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientId": "{{newClientId}}",
+      "name": "Postman test client",
+      "role": "PARTNER",
+      "partnerCode": "AMBIENT"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200 or 201 or 409', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]));
+      if (pm.response.code < 300) { const b = pm.response.json(); pm.collectionVariables.set('newApiKey', b.apiKey); }
+    language: text/javascript
+  - type: beforeRequest
+    code: pm.collectionVariables.set('newClientId', 'postman-' + Date.now());
+    language: text/javascript
+order: 2000

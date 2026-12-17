@@ -1,0 +1,6 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+902000000168,STB-T016,Stabilo Graphite pencil HB,Stabilo,STAT-PEN,,15.00,12.00,INR,18,,EA,1,,ACTIVE,,
+902000000175,STB-T017,Stabilo Graphite pencil 2B,Stabilo,STAT-PEN,,15.00,12.00,INR,18,,EA,1,,ACTIVE,,
+902000000182,STB-T018,Stabilo Graphite pencil 4B,Stabilo,STAT-PEN,,18.00,15.00,INR,18,,EA,1,,ACTIVE,,
+902000000199,STB-T019,Stabilo Colour pencils set of 12,Stabilo,STAT-PEN,,240.00,219.00,INR,18,,EA,1,,ACTIVE,,
+902000000205,STB-T020,Stabilo Colour pencils set of 24,Stabilo,STAT-PEN,,450.00,410.00,INR,18,,EA,1,,ACTIVE,,

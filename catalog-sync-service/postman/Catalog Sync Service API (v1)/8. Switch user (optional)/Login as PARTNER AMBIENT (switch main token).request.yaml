@@ -1,0 +1,24 @@
+$kind: http-request
+description: "Replaces {{token}} with a PARTNER token for AMBIENT, to see what a supplier sees: only its own runs, rejects and products. Run 'Login as OPERATOR' to switch back."
+url: "http://localhost:8080/api/v1/auth/token"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "apiKey": "local-ambient-key"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('token issued', () => pm.response.to.have.status(200));
+      const t = pm.response.json();
+      pm.collectionVariables.set('token', t.access_token);
+      pm.collectionVariables.set('tokenExpiresAt', Date.now() + (t.expires_in - 30) * 1000);
+      console.log('token =', (t.role || ''), (t.partner_code || ''));
+    language: text/javascript
+order: 1000

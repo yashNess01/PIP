@@ -1,0 +1,3 @@
+$kind: collection
+description: "Log in as someone else: PARTNER AMBIENT (sees only its own data), VIEWER (read-only). Run '0. Auth > Login as OPERATOR' to switch back."
+order: 9000

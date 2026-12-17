@@ -1,0 +1,42 @@
+$kind: http-request
+description: Saves the first product id to {{productId}}.
+url: "http://localhost:8080/api/v1/products?partner=ZUDIO&page=0&size=20"
+method: GET
+queryParams:
+  - key: partner
+    value: "ZUDIO"
+  - key: gtin
+    value: ""
+    disabled: true
+  - key: sku
+    value: ""
+    disabled: true
+  - key: brand
+    value: ""
+    disabled: true
+  - key: category
+    value: ELEC-AUD
+    disabled: true
+  - key: status
+    value: ACTIVE
+    disabled: true
+    description: ACTIVE or INACTIVE
+  - key: q
+    value: speaker
+    disabled: true
+    description: text in name/description
+  - key: page
+    value: "0"
+  - key: size
+    value: "20"
+  - key: sort
+    value: name,asc
+    disabled: true
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));
+      const c = pm.response.json().content;
+      if (c && c.length) pm.collectionVariables.set('productId', c[0].id);
+    language: text/javascript
+order: 1000

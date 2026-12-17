@@ -1,0 +1,6 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+905555000010,ZU-MUG-01,Ceramic coffee mug 350 ml,Zudio,HOME-KITCHEN,,299.00,229.00,INR,18,691200,EA,1,https://cdn.zudio.example/zu-mug-01.jpg,ACTIVE,,
+905555000027,ZU-BTL-01,Steel water bottle 1 L,Zudio,HOME-KITCHEN,,649.00,549.00,INR,18,732393,EA,1,https://cdn.zudio.example/zu-btl-01.jpg,ACTIVE,,
+905555000034,ZU-JAR-01,Glass storage jar 500 ml,Zudio,HOME-KITCHEN,,199.00,179.00,INR,18,701349,EA,1,https://cdn.zudio.example/zu-jar-01.jpg,DISCONTINUED,,
+905555000041,ZU-NB-01,Ruled notebook A5,Zudio,STAT-PAP,,99.00,89.00,INR,18,482020,EA,1,https://cdn.zudio.example/zu-nb-01.jpg,ACTIVE,,
+905555000058,ZU-PEN-01,Gel pen black pack of 5,Zudio,STAT-PEN,,150.00,120.00,INR,18,960810,PACK,5,https://cdn.zudio.example/zu-pen-01.jpg,ACTIVE,2026-01-15,

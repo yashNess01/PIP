@@ -1,0 +1,3 @@
+$kind: collection
+description: "Upload a CSV: dry run, load, duplicate, resubmit fixed rejects, price change, quarantine. OPERATOR or PARTNER."
+order: 3000

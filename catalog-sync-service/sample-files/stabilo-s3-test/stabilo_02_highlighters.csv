@@ -1,0 +1,6 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+902000000069,STB-T006,Stabilo Highlighter yellow,Stabilo,STAT-PEN,,85.00,79.00,INR,18,,EA,1,,ACTIVE,,
+902000000076,STB-T007,Stabilo Highlighter pink,Stabilo,STAT-PEN,,85.00,79.00,INR,18,,EA,1,,ACTIVE,,
+902000000083,STB-T008,Stabilo Highlighter green,Stabilo,STAT-PEN,,85.00,79.00,INR,18,,EA,1,,ACTIVE,,
+902000000090,STB-T009,Stabilo Highlighter orange,Stabilo,STAT-PEN,,85.00,79.00,INR,18,,EA,1,,ACTIVE,,
+902000000106,STB-T010,Stabilo Highlighter set of 6,Stabilo,STAT-PEN,,480.00,449.00,INR,18,,EA,1,,ACTIVE,,

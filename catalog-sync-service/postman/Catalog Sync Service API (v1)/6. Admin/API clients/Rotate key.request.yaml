@@ -1,0 +1,11 @@
+$kind: http-request
+description: New key; the old one keeps working for the grace period (default 7 days, see previousKeyExpiresAt in the response), then it is refused automatically.
+url: "http://localhost:8080/api/v1/api-clients/{{newClientId}}/rotate"
+method: POST
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));
+      pm.collectionVariables.set('newApiKey', pm.response.json().apiKey);
+    language: text/javascript
+order: 4000

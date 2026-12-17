@@ -1,0 +1,11 @@
+$kind: http-request
+description: No auth. Shows which storage, publisher, secrets and email delivery are active.
+url: "http://localhost:8080/actuator/info"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));
+    language: text/javascript
+order: 2000

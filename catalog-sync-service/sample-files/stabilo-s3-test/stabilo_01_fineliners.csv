@@ -1,0 +1,6 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+902000000014,STB-T001,Stabilo Fineliner 0.4 mm black,Stabilo,STAT-PEN,,45.00,40.00,INR,18,,EA,1,,ACTIVE,,
+902000000021,STB-T002,Stabilo Fineliner 0.4 mm blue,Stabilo,STAT-PEN,,45.00,40.00,INR,18,,EA,1,,ACTIVE,,
+902000000038,STB-T003,Stabilo Fineliner 0.4 mm red,Stabilo,STAT-PEN,,45.00,40.00,INR,18,,EA,1,,ACTIVE,,
+902000000045,STB-T004,Stabilo Fineliner 0.4 mm green,Stabilo,STAT-PEN,,45.00,40.00,INR,18,,EA,1,,ACTIVE,,
+902000000052,STB-T005,Stabilo Fineliner set of 10,Stabilo,STAT-PEN,,450.00,399.00,INR,18,,EA,1,,ACTIVE,,

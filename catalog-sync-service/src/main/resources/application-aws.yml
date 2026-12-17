@@ -1,0 +1,30 @@
+# AWS target: RDS MySQL, S3, SNS -> SQS, Secrets Manager, SES SMTP, Cognito JWT. Values come from the environment.
+spring:
+  mail:
+    host: ${SMTP_HOST:email-smtp.ap-south-1.amazonaws.com}
+    port: ${SMTP_PORT:587}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI}
+catalog-sync:
+  notifications:
+    publisher: SNS
+    topic-arn: ${SNS_TOPIC_ARN}
+    queue-url: ${SQS_QUEUE_URL}
+  storage:
+    type: S3
+    raw-bucket: ${RAW_BUCKET}
+    inbound-bucket: ${INBOUND_BUCKET}
+  secrets:
+    provider: AWS
+  aws:
+    enabled: true
+    region: ${AWS_REGION:ap-south-1}
+  security:
+    public-docs: false

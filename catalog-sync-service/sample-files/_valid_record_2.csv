@@ -1,0 +1,3 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+901234567898,Z9,Bad check digit,Zudio,ELEC-AUD,"Speaker, model 5",999,899,INR,18,851822,EA,1,https://cdn.ambient.example/p6.jpg,ACTIVE,,
+901234567980,Z10,Price above MRP,Zudio,ELEC-AUD,"Speaker, model 5",999,999,INR,18,851822,EA,1,https://cdn.ambient.example/p7.jpg,ACTIVE,,

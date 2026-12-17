@@ -1,0 +1,11 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+12345,AMB-000,Ambient Product 0,Ambient,ELEC-AUD,"Speaker, model 0",1999.00,1499.00,INR,18,851822,EA,1,https://cdn.ambient.example/p0.jpg,ACTIVE,,
+12345,AMB-001,Ambient Product 1,Ambient,ELEC-AUD,"Speaker, model 1",2000.00,1800.00,INR,18,851822,EA,1,https://cdn.ambient.example/p1.jpg,ACTIVE,,
+12345,AMB-002,Ambient Product 2,Ambient,ELEC-AUD,"Speaker, model 2",2001.00,1801.00,INR,18,851822,EA,1,https://cdn.ambient.example/p2.jpg,ACTIVE,,
+12345,AMB-003,Ambient Product 3,Ambient,ELEC-AUD,"Speaker, model 3",2002.00,1802.00,INR,18,851822,EA,1,https://cdn.ambient.example/p3.jpg,ACTIVE,,
+901234561049,AMB-004,Ambient Product 4,Ambient,ELEC-AUD,"Speaker, model 4",2003.00,1803.00,INR,18,851822,EA,1,https://cdn.ambient.example/p4.jpg,ACTIVE,,
+901234561056,AMB-005,Ambient Product 5,Ambient,ELEC-AUD,"Speaker, model 5",2004.00,1804.00,INR,18,851822,EA,1,https://cdn.ambient.example/p5.jpg,ACTIVE,,
+901234561063,AMB-006,Ambient Product 6,Ambient,ELEC-AUD,"Speaker, model 6",2005.00,1805.00,INR,18,851822,EA,1,https://cdn.ambient.example/p6.jpg,ACTIVE,,
+901234561070,AMB-007,Ambient Product 7,Ambient,ELEC-AUD,"Speaker, model 7",2006.00,1806.00,INR,18,851822,EA,1,https://cdn.ambient.example/p7.jpg,ACTIVE,,
+901234563005,AMB-BAD-1,Bad check digit,Ambient,ELEC-AUD,,999.00,899.00,INR,18,851822,EA,1,,ACTIVE,,
+901234562008,AMB-BAD-2,Price above MRP,Ambient,ELEC-AUD,,999.00,899.00,INR,18,851822,EA,1,,ACTIVE,,

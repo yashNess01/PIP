@@ -1,0 +1,11 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+901234561001,Z1,Ambient Product 0,Zudio,ELEC-AUD,"Speaker, model 0",1999,1799,INR,18,851822,EA,1,https://cdn.ambient.example/p0.jpg,ACTIVE,,
+901234561018,Z2,Ambient Product 1,Zudio,ELEC-AUD,"Speaker, model 1",2000,1800,INR,18,851822,EA,1,https://cdn.ambient.example/p1.jpg,ACTIVE,,
+901234561025,Z3,Ambient Product 2,Zudio,ELEC-AUD,"Speaker, model 2",2001,1801,INR,18,851822,EA,1,https://cdn.ambient.example/p2.jpg,ACTIVE,,
+901234561032,Z4,Ambient Product 3,Zudio,ELEC-AUD,"Speaker, model 3",2002,1802,INR,18,851822,EA,1,https://cdn.ambient.example/p3.jpg,ACTIVE,,
+901234561049,Z5,Ambient Product 4,Zudio,ELEC-AUD,"Speaker, model 4",2003,1803,INR,18,851822,EA,1,https://cdn.ambient.example/p4.jpg,ACTIVE,,
+901234561056,Z6,Ambient Product 5,Zudio,ELEC-AUD,"Speaker, model 5",2004,1804,INR,18,851822,EA,1,https://cdn.ambient.example/p5.jpg,ACTIVE,,
+901234561063,Z7,Ambient Product 6,Zudio,ELEC-AUD,"Speaker, model 6",2005,1805,INR,18,851822,EA,1,https://cdn.ambient.example/p6.jpg,ACTIVE,,
+901234561070,Z8,Ambient Product 7,Zudio,ELEC-AUD,"Speaker, model 7",2006,1806,INR,18,851822,EA,1,https://cdn.ambient.example/p7.jpg,ACTIVE,,
+901234567899,Z9,Bad check digit,Zudio,ELEC-AUD,"Speaker, model 5",999,899,INR,18,851822,EA,1,https://cdn.ambient.example/p6.jpg,ACTIVE,,
+901234562008,Z10,Price above MRP,Zudio,ELEC-AUD,"Speaker, model 5",999,1299,INR,18,851822,EA,1,https://cdn.ambient.example/p7.jpg,ACTIVE,,

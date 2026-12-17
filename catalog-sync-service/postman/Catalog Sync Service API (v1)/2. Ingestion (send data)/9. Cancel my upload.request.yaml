@@ -1,0 +1,5 @@
+$kind: http-request
+description: "Nothing is loaded and the same file can be sent again."
+url: "http://localhost:8080/api/v1/runs/{{runId}}/cancel"
+method: POST
+order: 9000

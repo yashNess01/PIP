@@ -1,0 +1,15 @@
+target/
+data/
+*.log
+.idea/
+*.iml
+.vscode/
+.DS_Store
+_to_delete/
+
+# local run (scripts/local)
+rejects.csv
+rejects-fixed.csv
+trigger-paperco.json
+catalog-sync-aws.env
+*.env.aws

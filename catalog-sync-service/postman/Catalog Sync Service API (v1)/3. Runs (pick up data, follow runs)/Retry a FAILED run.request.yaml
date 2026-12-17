@@ -1,0 +1,9 @@
+$kind: http-request
+description: Only for runs in FAILED status.
+url: "http://localhost:8080/api/v1/runs/{{runId}}/retry"
+method: POST
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 202 or 409', () => pm.expect(pm.response.code).to.be.oneOf([202, 409]));
+    language: text/javascript
+order: 7000

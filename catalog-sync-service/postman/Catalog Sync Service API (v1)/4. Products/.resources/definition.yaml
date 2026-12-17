@@ -1,0 +1,3 @@
+$kind: collection
+description: The loaded catalogue. VIEWER or PARTNER (own products only).
+order: 5000

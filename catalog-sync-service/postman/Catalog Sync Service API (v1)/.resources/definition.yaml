@@ -1,0 +1,53 @@
+$kind: collection
+description: |-
+  Every endpoint of the Catalog Sync Service.
+
+  **How auth works:** run *0. Auth > Login as OPERATOR*. It trades an API key for a JWT and saves it in `{{token}}`; every other request sends `Authorization: Bearer {{token}}`. Admin-only requests use `{{adminToken}}` (*Login as ADMIN*). A collection script logs in again by itself when a token expires, so you can also just send any request.
+
+  **Before you start:** no environment is needed: every request has its own values (http://localhost:8080, partner ZUDIO, the local API keys `local-operator-key` / `local-admin-key`). Start the service (profile local-fs or aws-dev); in Postman Settings > General set *Working directory* to the project folder so the upload requests find `sample-files/*.csv`.
+
+  Only values that a request captures at run time (token, adminToken, runId, productId, partnerVersion, contactId, newApiKey ...) are collection variables, filled in by the scripts.
+
+  **Suggested order:** Auth > Supplier tools > Ingestion 1-3 > Runs (Get run, Rejects export) > Products > Ingestion 4-6 > Admin (approve/discard) > Runs > Trigger a pull.
+variables:
+  token: ""
+  tokenExpiresAt: "0"
+  adminToken: ""
+  adminTokenExpiresAt: "0"
+  runId: ""
+  productId: ""
+  partnerVersion: "0"
+  contactId: ""
+  newClientId: ""
+  newApiKey: ""
+  newPartnerCode: ""
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      // Logs in by itself when a token is missing or expired (built-in issuer).
+      // Skipped for the login requests.
+      const path = pm.request.url.getPath();
+      if (path.endsWith('/auth/token')) { return; }
+      const base = 'http://localhost:8080';
+      function ensure(varName, apiKeyValue) {
+        const exp = Number(pm.collectionVariables.get(varName + 'ExpiresAt') || 0);
+        if (pm.collectionVariables.get(varName) && Date.now() < exp) { return; }
+        const apiKey = apiKeyValue;
+        pm.sendRequest({ url: base + '/api/v1/auth/token', method: 'POST',
+          header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ apiKey }) } },
+          (err, res) => {
+            if (err || res.code !== 200) { console.warn('auto-login failed for ' + varName, err || res.code); return; }
+            const t = res.json();
+            pm.collectionVariables.set(varName, t.access_token);
+            pm.collectionVariables.set(varName + 'ExpiresAt', Date.now() + (t.expires_in - 30) * 1000);
+          });
+      }
+      ensure('token', 'local-operator-key');
+      ensure('adminToken', 'local-admin-key');
+    language: text/javascript
+auth:
+  - id: ff5fbe37-af64-40c8-907c-a61f0984941f
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{token}}"

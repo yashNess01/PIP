@@ -1,0 +1,32 @@
+$kind: http-request
+description: "ADMIN. Onboards a partner (201 + Location; 409 if the code exists; 400 if the API settings do not match the source type). A fresh code is generated each time (DEMO_<timestamp>, saved to {{newPartnerCode}}). sourceType API also needs apiBaseUrl, apiPagination, apiAuthType and (unless NONE) apiSecretRef; other sources must leave the api* fields out. A FOLDER partner gets data/inbound/<CODE>. Its own API key: 'API clients > Create API client' with role PARTNER and this partnerCode."
+url: "http://localhost:8080/api/v1/partners"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "code": "{{newPartnerCode}}",
+      "name": "Demo Stationery",
+      "feedType": "FULL",
+      "sourceType": "FOLDER",
+      "rejectThresholdPct": 25.00,
+      "deactivationGuardPct": 20.00,
+      "summaryMode": "EVERY_RUN",
+      "enabled": true,
+      "contacts": [
+        { "name": "Data team", "email": "data@demo-stationery.example", "notifySummary": true, "notifyFailures": true }
+      ]
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set('newPartnerCode', 'DEMO_' + Date.now());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));
+      pm.test('Location points to the new partner', () => pm.expect(pm.response.headers.get('Location')).to.include('/api/v1/partners/'));
+    language: text/javascript
+order: 500

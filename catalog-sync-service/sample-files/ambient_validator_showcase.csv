@@ -1,0 +1,14 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+901234563012,AMB-V01,Ambient Showcase 1,Ambient,ELEC-AUD,valid row,1999.00,1799.00,INR,18,851822,EA,1,https://cdn.ambient.example/v1.jpg,ACTIVE,2026-04-01,
+901234563029,AMB-V02,Ambient Showcase 2,Ambient,ELEC-AUD,valid row with both dates,1999.00,1799.00,INR,18,851822,EA,1,https://cdn.ambient.example/v2.jpg,ACTIVE,2026-04-01,2027-03-31
+890123456,AMB-V03,Ambient Showcase 3,Ambient,ELEC-AUD,GTIN wrong length,1999.00,1799.00,INR,18,851822,EA,1,https://cdn.ambient.example/v3.jpg,ACTIVE,2026-04-01,
+901234563044,AMB-V04,Ambient Showcase 4,Ambient,ELEC-AUD,GTIN bad check digit,1999.00,1799.00,INR,18,851822,EA,1,https://cdn.ambient.example/v4.jpg,ACTIVE,2026-04-01,
+201234567899,AMB-V05,Ambient Showcase 5,Ambient,ELEC-AUD,GTIN in-store prefix,1999.00,1799.00,INR,18,851822,EA,1,https://cdn.ambient.example/v5.jpg,ACTIVE,2026-04-01,
+901234563067,AMB-V06,Ambient Showcase 6,Ambient,ELEC-AUD,currency USD,1999.00,1799.00,USD,18,851822,EA,1,https://cdn.ambient.example/v6.jpg,ACTIVE,2026-04-01,
+901234563074,AMB-V07,Ambient Showcase 7,Ambient,ELEC-AUD,currency RS not ISO,1999.00,1799.00,RS,18,851822,EA,1,https://cdn.ambient.example/v7.jpg,ACTIVE,2026-04-01,
+901234563081,AMB-V08,Ambient Showcase 8,Ambient,ELEC-AUD,price 3 decimals,1999.00,1799.999,INR,18,851822,EA,1,https://cdn.ambient.example/v8.jpg,ACTIVE,2026-04-01,
+901234563098,AMB-V09,Ambient Showcase 9,Ambient,ELEC-AUD,price zero,1999.00,0.00,INR,18,851822,EA,1,https://cdn.ambient.example/v9.jpg,ACTIVE,2026-04-01,
+901234563104,AMB-V10,Ambient Showcase 10,Ambient,ELEC-AUD,price above MRP,999.00,1299.00,INR,18,851822,EA,1,https://cdn.ambient.example/v10.jpg,ACTIVE,2026-04-01,
+901234563111,AMB-V11,Ambient Showcase 11,Ambient,ELEC-AUD,impossible date,1999.00,1799.00,INR,18,851822,EA,1,https://cdn.ambient.example/v11.jpg,ACTIVE,2026-02-30,
+901234563128,AMB-V12,Ambient Showcase 12,Ambient,ELEC-AUD,date before 2000,1999.00,1799.00,INR,18,851822,EA,1,https://cdn.ambient.example/v12.jpg,ACTIVE,1999-12-31,
+901234563135,AMB-V13,Ambient Showcase 13,Ambient,ELEC-AUD,discontinue before launch,1999.00,1799.00,INR,18,851822,EA,1,https://cdn.ambient.example/v13.jpg,ACTIVE,2026-06-01,2026-05-01

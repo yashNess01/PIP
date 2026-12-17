@@ -1,0 +1,35 @@
+$kind: http-request
+description: "More than 25% bad rows: 422 TOO_MANY_REJECTS, nothing is loaded. report.rejects lists the rows to correct; then upload the whole file again."
+url: "http://localhost:8080/api/v1/ingestions/uploads?partnerCode=ZUDIO"
+method: POST
+queryParams:
+  partnerCode: "ZUDIO"
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src: "sample-files/ambient_quarantine.csv"
+      description: Path relative to Postman's working directory (Settings > General), set it to the project folder.
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 422 or 202', () => pm.expect(pm.response.code).to.be.oneOf([422, 202]));
+      const b = pm.response.json();
+      if (b.runId) { pm.collectionVariables.set('runId', b.runId); console.log('runId =', b.runId); }
+    language: text/javascript
+  - type: beforeRequest
+    code: |-
+      const runId = pm.collectionVariables.get('runId');
+      if (runId) {
+        const base = 'http://localhost:8080';
+        const token = pm.collectionVariables.get('token');
+        const poll = (left) => pm.sendRequest({ url: base + '/api/v1/runs/' + runId, method: 'GET',
+            header: { Authorization: 'Bearer ' + token } }, (err, res) => {
+          const busy = !err && res.code === 200 && res.json().status === 'IN_PROGRESS';
+          if (busy && left > 0) { setTimeout(() => poll(left - 1), 500); }
+        });
+        poll(20);
+      }
+    language: text/javascript
+order: 6000

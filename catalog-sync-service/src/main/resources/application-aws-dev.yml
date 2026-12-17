@@ -1,0 +1,42 @@
+# Laptop + a real AWS account (free tier): MySQL stays local, S3 / SNS -> SQS / Secrets Manager are real AWS.
+# No Cognito: API keys from the seed data, like the local profiles. Credentials come from the default AWS chain
+# (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY env vars, or a profile from "aws configure"); never from this file.
+# Values come from the catalog-sync-aws.env file written by scripts/aws/create-resources.sh.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+catalog-sync:
+  notifications:
+    publisher: SNS
+    topic-arn: ${SNS_TOPIC_ARN}
+    queue-url: ${SQS_QUEUE_URL}
+    email-delivery: ${EMAIL_DELIVERY:LOG}   # SES sandbox only delivers to verified addresses; LOG writes data/mail
+  storage:
+    type: S3
+    raw-bucket: ${RAW_BUCKET}
+    inbound-bucket: ${INBOUND_BUCKET}
+  secrets:
+    provider: AWS
+  aws:
+    enabled: true
+    endpoint: ${AWS_ENDPOINT:}               # leave empty for real AWS
+    region: ${AWS_REGION:ap-south-1}
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:}
+# Only used when EMAIL_DELIVERY=SMTP with Amazon SES (SMTP_HOST=email-smtp.ap-south-1.amazonaws.com, port 587).
+spring.mail:
+  properties:
+    mail.smtp.auth: true
+    mail.smtp.starttls.enable: true
+    mail.smtp.starttls.required: true
+# Partner API stub: FRESHMART's product API is served by the app itself at /stub/partners/FRESHMART/products.
+catalog-sync.partner-api-stub:
+  enabled: true
+  fail-status: ${PARTNER_API_STUB_FAIL_STATUS:0}   # e.g. 503 to simulate a partner outage (Review 2)
+# Built-in JWT issuer: POST /api/v1/auth/token with an API key returns a Bearer token (no Cognito needed).
+catalog-sync.security.token-issuer:
+  enabled: true
+  secret: ${LOCAL_JWT_SECRET:local-dev-only-jwt-secret-change-me-0123456789}
+  ttl: 60m

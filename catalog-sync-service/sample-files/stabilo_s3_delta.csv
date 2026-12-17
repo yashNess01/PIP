@@ -1,0 +1,6 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+006381333904,STB-PEN-10,Stabilo Point 88 pack of 10,Stabilo,STAT-PEN,Fineliner 0.4 mm,850.00,799.00,INR,18,9608,PACK,10,https://cdn.stabilo.example/p88.jpg,ACTIVE,,
+006381333911,STB-HL-4,Stabilo Boss highlighter 4 colours,Stabilo,STAT-PEN,,320.00,299.00,INR,18,9608,PACK,4,,ACTIVE,,
+006381333935,STB-PEN-5,Stabilo Point 88 pack of 5,Stabilo,STAT-PEN,,430.00,399.00,INR,18,9608,PACK,5,,ACTIVE,,
+006381333942,STB-HL-1,Stabilo Boss highlighter yellow,Stabilo,STAT-PEN,,85.00,79.00,INR,18,9608,EA,1,,ACTIVE,,
+006381333928,STB-PEN-1,Stabilo Point 88 single,Stabilo,STAT-PEN,,90.00,95.00,INR,18,9608,EA,1,,ACTIVE,,

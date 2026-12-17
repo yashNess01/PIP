@@ -1,0 +1,6 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+902000000113,STB-T011,Stabilo Ball pen blue,Stabilo,STAT-PEN,,20.00,18.00,INR,18,,EA,1,,ACTIVE,,
+902000000120,STB-T012,Stabilo Ball pen black,Stabilo,STAT-PEN,,20.00,18.00,INR,18,,EA,1,,ACTIVE,,
+902000000137,STB-T013,Stabilo Ball pen red,Stabilo,STAT-PEN,,20.00,18.00,INR,18,,EA,1,,ACTIVE,,
+902000000144,STB-T014,Stabilo Ball pen green,Stabilo,STAT-PEN,,20.00,18.00,INR,18,,EA,1,,ACTIVE,,
+902000000151,STB-T015,Stabilo Ball pen pack of 10,Stabilo,STAT-PEN,,190.00,170.00,INR,18,,EA,1,,ACTIVE,,

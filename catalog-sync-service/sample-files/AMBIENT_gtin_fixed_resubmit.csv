@@ -1,0 +1,5 @@
+reject_ref,gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+12f35018-b4a2-4653-b1ee-42b83a9015fd,890123000000,AMB-000,Ambient Product 0,Ambient,ELEC-AUD,"Speaker, model 0",1999,1499,INR,18,851822,EA,1,https://cdn.ambient.example/p0.jpg,ACTIVE,,
+1858dbc1-ae5e-40a7-9953-0b94d99caffe,890123000000,AMB-001,Ambient Product 1,Ambient,ELEC-AUD,"Speaker, model 1",2000,1800,INR,18,851822,EA,1,https://cdn.ambient.example/p1.jpg,ACTIVE,,
+4fb5c81c-4bd5-4f6c-ae90-7b4bf10018f9,890123000000,AMB-002,Ambient Product 2,Ambient,ELEC-AUD,"Speaker, model 2",2001,1801,INR,18,851822,EA,1,https://cdn.ambient.example/p2.jpg,ACTIVE,,
+8fa49e03-422f-4c7a-83ad-0a4ef3f0d5fd,890123000000,AMB-003,Ambient Product 3,Ambient,ELEC-AUD,"Speaker, model 3",2002,1802,INR,18,851822,EA,1,https://cdn.ambient.example/p3.jpg,ACTIVE,,

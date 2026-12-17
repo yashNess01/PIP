@@ -1,0 +1,6 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+901000000017,PC-NB-A5,Notebook A5 ruled,PaperCo,STAT-PAP,,120.00,99.50,INR,,,,,,,,
+901000000024,PC-NB-A4,Notebook A4 ruled,PaperCo,STAT-PAP,,1299.00,1199.00,INR,,,,,,,,
+901000000048,PC-PEN-BL,Ball pen blue,PaperCo,STAT-PEN,,20.00,18.00,INR,,,,,,,,
+901000000055,PC-PEN-RD,Ball pen red,PaperCo,STAT-PEN,,20.00,18.00,INR,,,,,,,,
+901000000031,PC-PAD,Sticky pad,PaperCo,STAT-XYZ,,40.00,35.00,INR,,,,,,,,
