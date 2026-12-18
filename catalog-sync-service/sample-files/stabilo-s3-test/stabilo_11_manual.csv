@@ -1,0 +1,6 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+902000000618,STB-T061,Stabilo Eraser white,Stabilo,STAT-PEN,,20.00,18.00,INR,18,,EA,1,,ACTIVE,,
+902000000625,STB-T062,Stabilo Eraser black,Stabilo,STAT-PEN,,20.00,18.00,INR,18,,EA,1,,ACTIVE,,
+902000000632,STB-T063,Stabilo Sharpener single,Stabilo,STAT-PEN,,30.00,27.00,INR,18,,EA,1,,ACTIVE,,
+902000000649,STB-T064,Stabilo Sharpener double,Stabilo,STAT-PEN,,45.00,40.00,INR,18,,EA,1,,ACTIVE,,
+902000000656,STB-T065,Stabilo Ruler 30 cm,Stabilo,STAT-PEN,,50.00,45.00,INR,18,,EA,1,,ACTIVE,,

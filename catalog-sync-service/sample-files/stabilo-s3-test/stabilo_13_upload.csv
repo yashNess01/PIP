@@ -1,0 +1,6 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+902000000816,STB-T081,Stabilo Glue stick 8 g,Stabilo,STAT-PEN,,35.00,30.00,INR,18,,EA,1,,ACTIVE,,
+902000000823,STB-T082,Stabilo Glue stick 15 g,Stabilo,STAT-PEN,,60.00,52.00,INR,18,,EA,1,,ACTIVE,,
+902000000830,STB-T083,Stabilo Glue stick 22 g,Stabilo,STAT-PEN,,85.00,75.00,INR,18,,EA,1,,ACTIVE,,
+902000000847,STB-T084,Stabilo Glue stick pack of 3,Stabilo,STAT-PEN,,170.00,150.00,INR,18,,EA,1,,ACTIVE,,
+902000000854,STB-T085,Stabilo Glue stick pack of 5,Stabilo,STAT-PEN,,270.00,290.00,INR,18,,EA,1,,ACTIVE,,

@@ -1,6 +1,6 @@
 $kind: http-request
 description: Stores an ADMIN JWT in {{adminToken}}, used by Admin requests (approve/discard, partners, API clients).
-url: "http://localhost:8080/api/v1/auth/token"
+url: http://localhost:8080/api/v1/auth/token
 method: POST
 headers:
   Content-Type: application/json
@@ -17,8 +17,16 @@ scripts:
     code: |-
       pm.test('token issued', () => pm.response.to.have.status(200));
       const t = pm.response.json();
+      const expiresAt = Date.now() + (t.expires_in - 30) * 1000;
+
+      // used by the Admin requests
       pm.collectionVariables.set('adminToken', t.access_token);
-      pm.collectionVariables.set('adminTokenExpiresAt', Date.now() + (t.expires_in - 30) * 1000);
-      console.log('adminToken =', (t.role || ''), (t.partner_code || ''));
+      pm.collectionVariables.set('adminTokenExpiresAt', expiresAt);
+
+      // used by uploads, runs and products
+      pm.collectionVariables.set('token', t.access_token);
+      pm.collectionVariables.set('tokenExpiresAt', expiresAt);
+
+      console.log('token and adminToken =', (t.role || ''), (t.partner_code || ''));
     language: text/javascript
 order: 2000

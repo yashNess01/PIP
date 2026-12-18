@@ -222,8 +222,8 @@ public record CatalogSyncProperties(
     public enum EmailDelivery { SMTP, LOG }
 
     public record Notifications(@DefaultValue("IN_PROCESS") @NotNull PublisherType publisher, String topicArn, String queueUrl,
-                                @DefaultValue("ops@company.example") @NotBlank @Email String opsEmail,
-                                @DefaultValue("catalog-sync@company.example") @NotBlank @Email String fromEmail,
+                                @DefaultValue("yash.maheshwari@ness.com") @NotBlank @Email String opsEmail,
+                                @DefaultValue("madymaheshwari2000@gmail.com") @NotBlank @Email String fromEmail,
                                 @DefaultValue("SMTP") @NotNull EmailDelivery emailDelivery,
                                 @DefaultValue("data/mail") @NotNull Path mailDir) {
 

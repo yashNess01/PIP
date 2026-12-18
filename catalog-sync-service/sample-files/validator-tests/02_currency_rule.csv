@@ -1,0 +1,12 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+903000000158,VAL-CUR-01,INR,Stabilo,STAT-PEN,Expected: OK,100.00,90.00,INR,18,,EA,1,,ACTIVE,,
+903000000165,VAL-CUR-02,Small letters inr,Stabilo,STAT-PEN,Expected: OK,100.00,90.00,inr,18,,EA,1,,ACTIVE,,
+903000000172,VAL-CUR-03,Spaces around INR,Stabilo,STAT-PEN,Expected: OK,100.00,90.00, INR ,18,,EA,1,,ACTIVE,,
+903000000189,VAL-CUR-04,Empty means INR,Stabilo,STAT-PEN,Expected: OK,100.00,90.00,,18,,EA,1,,ACTIVE,,
+903000000196,VAL-CUR-05,US dollar,Stabilo,STAT-PEN,Expected: R-CURRENCY,100.00,90.00,USD,18,,EA,1,,ACTIVE,,
+903000000202,VAL-CUR-06,Euro,Stabilo,STAT-PEN,Expected: R-CURRENCY,100.00,90.00,EUR,18,,EA,1,,ACTIVE,,
+903000000219,VAL-CUR-07,Unknown code XYZ,Stabilo,STAT-PEN,Expected: R-CURRENCY,100.00,90.00,XYZ,18,,EA,1,,ACTIVE,,
+903000000226,VAL-CUR-08,Two letters RS,Stabilo,STAT-PEN,Expected: R-CURRENCY,100.00,90.00,RS,18,,EA,1,,ACTIVE,,
+903000000233,VAL-CUR-09,Word RUPEES,Stabilo,STAT-PEN,Expected: R-CURRENCY,100.00,90.00,RUPEES,18,,EA,1,,ACTIVE,,
+903000000240,VAL-CUR-10,Rupee sign,Stabilo,STAT-PEN,Expected: R-CURRENCY,100.00,90.00,₹,18,,EA,1,,ACTIVE,,
+903000000257,VAL-CUR-11,Number 356,Stabilo,STAT-PEN,Expected: R-CURRENCY,100.00,90.00,356,18,,EA,1,,ACTIVE,,

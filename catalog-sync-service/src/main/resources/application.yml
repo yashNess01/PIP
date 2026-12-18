@@ -91,7 +91,7 @@ catalog-sync:
     currency: INR
     timezone: Asia/Kolkata
   schedule:
-    nightly-cron: "0 0 2 * * *"     # 02:00 IST
+    nightly-cron:  "0 */2 * * * *" #"0 0 2 * * *"     # 02:00 IST
   scheduling:
     enabled: true
   folder:

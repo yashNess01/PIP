@@ -46,8 +46,6 @@ scripts:
       ensure('adminToken', 'local-admin-key');
     language: text/javascript
 auth:
-  - id: ff5fbe37-af64-40c8-907c-a61f0984941f
-    type: bearer
-    name: bearer auth
-    credentials:
-      token: "{{token}}"
+  type: bearer
+  credentials:
+    token: "{{token}}"

@@ -1,27 +1,28 @@
 $kind: http-request
 description: |-
-  Loads the file and answers with the result: 200 with counts and the rejected rows, 422 when the file is refused.
-  202 with runId only when it takes longer than uploads.sync-timeout, or when uploads.sync-response is false.
+  Loads the file: 202 with runId (saved to {{runId}}). Then call Runs > Get run until it is no longer IN_PROGRESS.
   The same content again gives 409 DUPLICATE_FILE.
-url: "http://localhost:8080/api/v1/ingestions/uploads?partnerCode=ZUDIO"
+url: http://localhost:8080/api/v1/ingestions/uploads?partnerCode=ZUDIO
 method: POST
 headers:
   - key: Idempotency-Key
     value: "{{$guid}}"
     description: "Optional: a retried request with the same key returns the first answer"
 queryParams:
-  partnerCode: "ZUDIO"
+  partnerCode: ZUDIO
 body:
   type: formdata
   content:
     - type: file
       key: file
-      src: "sample-files/ambient_full_valid_and_rejects.csv"
+      src:
+        - /C:/Users/P7120076/Github/PIP/catalog-sync-service/sample-files/ambient_price_change-checking.csv
       description: Path relative to Postman's working directory (Settings > General), set it to the project folder.
+      disabled: false
 scripts:
   - type: afterResponse
     code: |-
-      pm.test('status is 200, 202 or 409', () => pm.expect(pm.response.code).to.be.oneOf([200, 202, 409]));
+      pm.test('status is 202 or 409', () => pm.expect(pm.response.code).to.be.oneOf([202, 409]));
       const b = pm.response.json();
       if (b.runId) { pm.collectionVariables.set('runId', b.runId); console.log('runId =', b.runId); }
     language: text/javascript
