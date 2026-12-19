@@ -196,7 +196,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException e, HttpHeaders headers,
                                                                           HttpStatusCode status, WebRequest request) {
-        return widen(problem(413, "FILE_TOO_LARGE", "File too large", "Uploads are limited to 5 MB (F-SIZE)", req(request), Map.of()));
+        return widen(problem(400, "FILE_TOO_LARGE", "File too large", "Only .csv files up to 5 MB are accepted (F-SIZE)", req(request), Map.of()));
     }
 
     /** Every other framework error (method not allowed, unsupported media type, ...): our format, code and log line. */

@@ -1,5 +1,6 @@
 package com.company.catalogsync.controller;
 
+import com.company.catalogsync.config.CatalogSyncProperties;
 import com.company.catalogsync.dto.request.UploadCommand;
 import com.company.catalogsync.dto.response.IngestionAccepted;
 import com.company.catalogsync.dto.response.DeactivationPreview;
@@ -9,6 +10,7 @@ import com.company.catalogsync.enums.RunStatus;
 import com.company.catalogsync.enums.UploadMode;
 import com.company.catalogsync.exception.BusinessException;
 import com.company.catalogsync.ingestion.RateLimiter;
+import com.company.catalogsync.ingestion.UploadFileCheck;
 import com.company.catalogsync.model.AccessScope;
 import com.company.catalogsync.security.CurrentUser;
 import com.company.catalogsync.service.IngestionService;
@@ -50,13 +52,14 @@ public class IngestionController {
     private final RunQueryService runs;
     private final UploadReportService reports;
     private final RateLimiter rateLimiter;
+    private final CatalogSyncProperties props;
 
     @PostMapping(path = "/uploads", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('OPERATOR', 'PARTNER')")
     @Operation(summary = "Upload a CSV",
             description = "Answers with the result: 200 loaded (with any rejected rows) or waiting for a decision, 422 file refused "
                     + "with the rows to correct. 202 with the run id when the file takes longer than uploads.sync-timeout, or always "
-                    + "when uploads.sync-response=false. 200 with the report for mode=validate. 409 DUPLICATE_FILE / RUN_IN_PROGRESS, 413 over 5 MB, 429 rate limited.")
+                    + "when uploads.sync-response=false. 200 with the report for mode=validate. 400 when the file is not a .csv, is empty or is over 5 MB (nothing is stored). 409 DUPLICATE_FILE / RUN_IN_PROGRESS, 429 rate limited.")
     public ResponseEntity<Object> upload(
             @RequestPart("file") MultipartFile file,
             @RequestParam("partnerCode") String partnerCode,
@@ -76,9 +79,7 @@ public class IngestionController {
             uploadMode = resubmitOf != null ? UploadMode.RESUBMIT : UploadMode.LOAD;
             rateLimiter.checkClient(scope.principal());
         }
-        if (file.isEmpty()) {
-            throw new BusinessException(400, "EMPTY_FILE", "The uploaded file is empty (F-EMPTY)");
-        }
+        UploadFileCheck.check(file, props.limits().uploadMax().toBytes()); // 400 before anything is stored
         IngestionAccepted accepted;
         try (InputStream in = file.getInputStream()) {
             accepted = ingestion.upload(new UploadCommand(partnerCode, file.getOriginalFilename(), in,

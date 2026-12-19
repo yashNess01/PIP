@@ -192,7 +192,8 @@ All paths start with `/api/v1`. Responses contain no links; build the next call 
 | 200 `CONFIRMATION_REQUIRED` / `ADMIN_APPROVAL_REQUIRED` | Nothing loaded yet, a decision is needed |
 | 202 | Slower than 30 s (or `uploads.sync-response=false`): read `/runs/{id}/report` |
 | 409 `DUPLICATE_FILE` / `RUN_IN_PROGRESS` | Same content already processed / another run of this partner is active |
-| 413 / 422 `FILE_REJECTED` / 422 `TOO_MANY_REJECTS` | Over 5 MB / wrong header, empty, not CSV / over the reject threshold |
+| 400 `INVALID_FILE_TYPE` / `FILE_TOO_LARGE` / `EMPTY_FILE` | Not a .csv (or a renamed Word, Excel or zip file) / over 5 MB / 0 bytes. Checked first: no run is created and no email is sent. Same for a dry run |
+| 422 `FILE_REJECTED` / 422 `TOO_MANY_REJECTS` | Wrong header, no data rows, not UTF-8, too many rows / over the reject threshold |
 | 429 | Rate limit, see `Retry-After` |
 
 **Trigger answers** (`POST /runs` with `{"partnerCode":"STABILO"}`)

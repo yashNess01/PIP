@@ -103,16 +103,20 @@ public class FileGuard {
 
     /** Detects archives, Excel and binary content behind a .csv name. */
     static String sniff(InputFile in) throws IOException {
-        byte[] head = new byte[8192];
-        int n;
         try (InputStream is = Files.newInputStream(in.path())) {
-            n = is.readNBytes(head, 0, head.length);
+            return sniff(is);
         }
+    }
+
+    /** Same check on the first bytes of a stream; the caller closes it. */
+    static String sniff(InputStream is) throws IOException {
+        byte[] head = new byte[8192];
+        int n = is.readNBytes(head, 0, head.length);
         if (n >= 4 && head[0] == 'P' && head[1] == 'K' && head[2] == 3 && head[3] == 4) {
-            return "File is a zip archive or Excel workbook, not CSV";
+            return "File is a zip archive or an Office file (Excel, Word), not CSV";
         }
         if (n >= 4 && (head[0] & 0xFF) == 0xD0 && (head[1] & 0xFF) == 0xCF && (head[2] & 0xFF) == 0x11 && (head[3] & 0xFF) == 0xE0) {
-            return "File is a legacy Excel/Office document, not CSV";
+            return "File is an old Office file (Excel, Word), not CSV";
         }
         if (n >= 2 && head[0] == 0x1F && (head[1] & 0xFF) == 0x8B) {
             return "File is gzip compressed, not CSV";

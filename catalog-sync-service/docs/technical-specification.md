@@ -573,8 +573,8 @@ There is no functional specification for the data rules, so this section defines
 | Code | Rule | Partner action |
 |---|---|---|
 | F-EMPTY | File has no data rows [REJECTED_FILE] | Send a file with at least one product row |
-| F-TYPE | Extension is not .csv, or content is not text (zip, Excel, binary) [REJECTED_FILE] | Export as UTF-8 CSV |
-| F-SIZE | File larger than the channel limit (5 MB upload, 10 MB S3/folder) [REJECTED_FILE] | Split the file |
+| F-TYPE | Extension is not .csv, or content is not text (zip, Excel, binary) [upload: 400, no run; S3/folder: REJECTED_FILE] | Export as UTF-8 CSV |
+| F-SIZE | File larger than the channel limit (5 MB upload, 10 MB S3/folder) [upload: 400, no run; S3/folder: REJECTED_FILE] | Split the file |
 | F-ROWS | More than 10,000 data rows [REJECTED_FILE] | Split the file, or use the partner API for large full snapshots |
 | F-ENCODING | Not valid UTF-8 (a UTF-8 BOM is accepted) [REJECTED_FILE] | Save as UTF-8 |
 | F-HEADER | Header is not the catalog template: a template column is missing, a column is not in the template (names must match exactly), or a column appears twice; for the partner API, an item field that is not in the template [REJECTED_FILE] | Download the template (GET /api/v1/templates/catalog.csv) and use its header row exactly |
@@ -1203,7 +1203,7 @@ The remaining tables follow the ER diagram. Product rows reference runs by id wi
 | GET /api/v1/products | Search products: gtin, sku, partner, brand, category, status, q (name contains), page, size, sort | VIEWER, OPERATOR, ADMIN; PARTNER (own) |
 | GET /api/v1/products/{id} | Product detail | as above |
 | GET /api/v1/products/{id}/price-history | MRP and price changes of one product, newest first, with run ids (paged, 20 by default) | as above |
-| POST /api/v1/ingestions/uploads | Upload a CSV (multipart: file, partnerCode); 200 with the result, 202 when it takes too long, 409 DUPLICATE_FILE / RUN_IN_PROGRESS, 413, 415, 422 file refused | OPERATOR, ADMIN; PARTNER (own) |
+| POST /api/v1/ingestions/uploads | Upload a CSV (multipart: file, partnerCode); 200 with the result, 202 when it takes too long, 400 when the file is not a .csv, is empty or is over 5 MB (checked first, no run is created), 409 DUPLICATE_FILE / RUN_IN_PROGRESS, 415, 422 file refused | OPERATOR, ADMIN; PARTNER (own) |
 | POST /api/v1/ingestions/uploads?mode=validate | Dry run (v1.1): validate only, no load; 200 with summary | OPERATOR, ADMIN; PARTNER (own) |
 | POST /api/v1/ingestions/uploads?resubmitOf={runId} | Resubmit fixed rejects (v1.1); rows keep their reject_ref; 200 or 202 | OPERATOR, ADMIN; PARTNER (own) |
 | POST /api/v1/runs | Manual trigger {partnerCode}; 202 with the files being processed (runId for a partner API), 200 NO_FILES when nothing is new, skipped files with the reason; 409 RUN_IN_PROGRESS, 422 NO_PULL_SOURCE / FOLDER_NOT_FOUND, 503 SOURCE_UNAVAILABLE | OPERATOR, ADMIN |
@@ -1370,7 +1370,7 @@ A test data generator (a small CLI in the repository) creates CSV files of 1,000
 |---|---|---|
 | Maximum file | 10,000 rows, 2% errors, against a catalog seeded with 5 M products | ≤ 10 s end to end; counts exactly as expected |
 | Next-day delta | 10,000 rows, 5% changed, 1% new, 1% missing (FULL feed) | Only changed rows updated; 100 deactivated |
-| Over the limits | 10,001 rows; 10.1 MB file; 5.1 MB upload | F-ROWS / F-SIZE / 413, nothing processed |
+| Over the limits | 10,001 rows; 10.1 MB file; 5.1 MB upload | F-ROWS / F-SIZE / 400, nothing processed |
 | Large API snapshot | 500,000 items (1,000 pages) from the partner API stub | ≤ 6 min; heap stays under 1.5 GB |
 | Full nightly | 50 partners: 40 file partners × 10,000 rows + 10 API partners × 100,000 items, 2 instances | All complete ≤ 1 h; no lock conflicts across partners |
 | Query load | 50 requests/s product search on 5 M products | p95 < 300 ms by GTIN or SKU |
@@ -1411,7 +1411,7 @@ Results (times, records per second, memory) will be published in the repository 
 8. Instance killed mid-promotion: run marked ABANDONED; retry completes with correct counts.
 9. A PARTNER key requests another partner's run: 404 (no information leak).
 10. Rejects export opened in a spreadsheet shows one line per rejected row: row number, the values as sent, what is wrong and how to fix it.
-11. A file of 10,001 rows is rejected with F-ROWS and a 5.1 MB upload with 413; nothing is processed.
+11. A file of 10,001 rows is rejected with F-ROWS and a 5.1 MB upload with 400; nothing is processed.
 12. The 61st upload in a minute from one client gets 429 with Retry-After.
 13. Dry run of a file with errors: 200 with the expected counts, status VALIDATED, product table unchanged; the same file then loads normally.
 14. Resubmission of 300 fixed rows with their reject_ref: rows loaded, 300 original rejects RESOLVED, no deactivation even for a FULL-feed partner; a reused reject_ref is rejected with R-REJECT-REF.

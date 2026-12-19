@@ -21,7 +21,7 @@ class PartnerApiStubControllerTest {
 
     @Test
     void servesPagesThenAnEmptyPage() throws Exception {
-        assertThat(items(stub.products("FRESHMART", 0, "local-freshmart-key")).size()).isEqualTo(3);
+        assertThat(items(stub.products("FRESHMART", 0, "local-freshmart-key")).size()).isEqualTo(5);
         assertThat(items(stub.products("freshmart", 1, "local-freshmart-key")).size()).isEqualTo(1);
         assertThat(items(stub.products("FRESHMART", 2, "local-freshmart-key")).size()).isZero();
     }

@@ -18,6 +18,7 @@ import com.company.catalogsync.exception.RunInProgressException;
 import com.company.catalogsync.exception.SourceUnavailableException;
 import com.company.catalogsync.ingestion.RunExecutor;
 import com.company.catalogsync.ingestion.ScheduledSources;
+import com.company.catalogsync.ingestion.UploadFileCheck;
 import com.company.catalogsync.integration.flow.IngestionFlow;
 import com.company.catalogsync.integration.source.InboundFileSource.FileState;
 import com.company.catalogsync.integration.source.InboundFileSource.WaitingFile;
@@ -83,8 +84,7 @@ public class IngestionServiceImpl implements IngestionService {
         }
         if (landed.tooLarge()) {
             deleteQuietly(landed);
-            throw new BusinessException(413, "FILE_TOO_LARGE", "Uploads are limited to " + props.limits().uploadMax()
-                    + " (" + ReasonCode.F_SIZE.code() + ")");
+            throw UploadFileCheck.tooLarge(max);
         }
         InputFile input = new InputFile(landed.path(), cmd.fileName(), landed.size(), landed.sha256(), InputFormat.CSV, max);
 
