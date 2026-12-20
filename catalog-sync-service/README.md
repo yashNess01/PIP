@@ -26,9 +26,9 @@ It implements the design in *Catalog Sync Service Design v1.5* (`docs/` has the 
 | Source | Where the data is read | On the laptop | Picked up by |
 |---|---|---|---|
 | `UPLOAD` | `POST /api/v1/ingestions/uploads` | same | the user only |
-| `FOLDER` | shared folder | `data/inbound/<PARTNER>/` | nightly job or trigger (optional polling) |
-| `S3` | `inbound/<PARTNER>/` in the S3 bucket | `data/storage/inbound/<PARTNER>/` | nightly job or trigger |
-| `API` | the partner's REST API, no folder | built-in FreshMart stub | nightly job or trigger |
+| `FOLDER` | shared folder | `data/inbound/<PARTNER>/` | client job or trigger (optional polling) |
+| `S3` | `inbound/<PARTNER>/` in the S3 bucket | `data/storage/inbound/<PARTNER>/` | client job or trigger |
+| `API` | the partner's REST API, no folder | built-in FreshMart stub | client job or trigger |
 
 The folder and S3 paths differ only by `storage` on the laptop; a file in the wrong one is not found. Only `.csv` files are read. Afterwards a file moves to `processed/` (rows were read, also when the run has rejects or is on hold) or `error/` (the whole file was refused, or the run failed).
 
@@ -190,7 +190,7 @@ All paths start with `/api/v1`. Responses contain no links; build the next call 
 |---|---|
 | 200 `LOADED` / `LOADED_WITH_REJECTS` | Loaded; rejected rows are listed |
 | 200 `CONFIRMATION_REQUIRED` / `ADMIN_APPROVAL_REQUIRED` | Nothing loaded yet, a decision is needed |
-| 202 | Slower than 30 s (or `uploads.sync-response=false`): read `/runs/{id}/report` |
+| 202 | Slower than 30 s (or `uploads.sync-response=false`, or the header `Prefer: respond-async`): read `/runs/{id}/report` |
 | 409 `DUPLICATE_FILE` / `RUN_IN_PROGRESS` | Same content already processed / another run of this partner is active |
 | 400 `INVALID_FILE_TYPE` / `FILE_TOO_LARGE` / `EMPTY_FILE` | Not a .csv (or a renamed Word, Excel or zip file) / over 5 MB / 0 bytes. Checked first: no run is created and no email is sent. Same for a dry run |
 | 422 `FILE_REJECTED` / 422 `TOO_MANY_REJECTS` | Wrong header, no data rows, not UTF-8, too many rows / over the reject threshold |
@@ -246,7 +246,7 @@ curl -X POST -H "$K" $B/runs/<runId>/confirm                             # or /c
 # 8. New prices -> 9 updated (SKUs and prices differ), 1 new, 1 switched off (not in this FULL file), 7 price history rows
 curl -H "$K" -F file=@sample-files/ambient_price_change.csv "$B/ingestions/uploads?partnerCode=AMBIENT"
 
-# 9. Other channels on demand (the nightly job at 02:00 IST does the same)
+# 9. Other channels on demand (client-job/ does the same at night)
 curl -X POST -H 'X-API-Key: local-operator-key' -H 'Content-Type: application/json' -d '{"partnerCode":"FRESHMART"}' $B/runs
 curl -X POST -H 'X-API-Key: local-operator-key' -H 'Content-Type: application/json' -d '{"partnerCode":"PAPERCO"}' $B/runs
 
@@ -256,6 +256,10 @@ curl -X POST -H 'X-API-Key: local-operator-key' -H 'Content-Type: application/js
 ```
 
 Files that were already loaded are skipped as duplicates (`SKIPPED_DUPLICATE`). To repeat a demo, change a value in the file or start with an empty database.
+
+## Nightly job outside the application
+
+`client-job/` is independent of the application. Each client has its own settings file and its own time (`SCHEDULE`, a cron line), so a time can change without a restart. Start it with `bash run-client-job.sh <client>`. Guide: [client-job/README.md](client-job/README.md).
 
 ## Emails
 
@@ -371,7 +375,7 @@ All settings live under `catalog-sync.*` in `application.yml` and bind to `Catal
 | `uploads.sync-response` / `sync-timeout` | `true` (`UPLOAD_SYNC_RESPONSE`) / 30s: an upload answers with its result; `false` = always 202. Scheduled feeds always run in the background |
 | `uploads.confirm-max-pct` / `confirm-expires-after` | 50 / 24h: up to this share the uploader confirms switching products off, above it an admin decides |
 | `uploads.max-rows-in-response` | 20 |
-| `schedule.nightly-cron` | `0 0 2 * * *` (Asia/Kolkata) |
+| `schedule.nightly-cron` | `-` = built-in nightly job off (`NIGHTLY_CRON`); the loads are started by `client-job/`. `0 0 2 * * *` = built-in job at 02:00 IST |
 | `folder.mode` | `SCHEDULED` (nightly) or `POLLING` |
 | `rate-limits.per-client-per-minute` / `dry-runs-per-partner-per-hour` | 60 / 20 |
 | `retention.*` | rejects 90d, staging 7d, inactive products 180d, runs 365d, raw files 400d |
@@ -418,12 +422,13 @@ integration/flow/    Spring Integration flow and its gateway (the common path fo
 integration/parser/  CSV and NDJSON readers
 integration/source/  inbound file sources: shared folder, S3
 client/          partner API client (paging, retries)
-scheduler/       @Scheduled jobs (nightly 02:00 IST, outbox relay, housekeeping, stale-run recovery)
+scheduler/       @Scheduled jobs (optional nightly load, outbox relay, housekeeping, stale-run recovery)
 notification/    outbox writer/relay, email, SQS consumer; notification/impl/ SNS or in-process publisher
 storage/         ObjectStorage interface; storage/impl/ filesystem or S3
 secrets/         SecretsProvider interface; secrets/impl/ AWS Secrets Manager or config
 lock/            PartnerLock interface (one lock per partner); lock/impl/ ShedLock on MySQL
 security/        API key filter, JWT converter, roles, SecurityConfig
+client-job/      nightly script outside the application: one settings file and one schedule per client
 scripts/local/   run on the laptop: create-database.sql, run-local.ps1 / .sh, demo-review1.ps1
 util/            small helpers (CSV escaping, hashing, decimals, temp files, paging, threshold maths)
 ```
@@ -445,4 +450,4 @@ Typical changes:
 - A FULL snapshot must arrive complete in one run (one file of at most 10k rows, or an API pull). Multi-part file sets are future scope.
 - Partner API contract: `GET {base}/products?page=N&size=S` or cursor paging, returning `{"items": [...], "nextCursor": ...}`.
 - Emails are sent per file. There is no single summary for all files of one trigger or nightly run.
-- Nightly runs need the application to be running at 02:00 IST; a missed night is not repeated automatically.
+- The client job waits up to 60 minutes (`WAIT_MINUTES`) when the application is down. After that the files stay in the folder for the next night; the problem is only in the log, no email is sent.

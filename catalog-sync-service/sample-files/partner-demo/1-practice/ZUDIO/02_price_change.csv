@@ -1,0 +1,11 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+905400000011,DM-ZUD-001,Zudio Coffee mug,Zudio,HOME-KITCHEN,,199.00,142.00,INR,18,,EA,1,,ACTIVE,,
+905400000028,DM-ZUD-002,Zudio Water bottle 1 L,Zudio,HOME-KITCHEN,,399.00,282.00,INR,18,,EA,1,,ACTIVE,,
+905400000035,DM-ZUD-003,Zudio Dinner plate,Zudio,HOME-KITCHEN,,249.00,192.00,INR,18,,EA,1,,ACTIVE,,
+905400000042,DM-ZUD-004,Zudio Serving bowl,Zudio,HOME-KITCHEN,,299.00,242.00,INR,18,,EA,1,,ACTIVE,,
+905400000059,DM-ZUD-005,Zudio Lunch box,Zudio,HOME-KITCHEN,,449.00,332.00,INR,18,,EA,1,,ACTIVE,,
+905400000066,DM-ZUD-006,Zudio Table mat set,Zudio,HOME-KITCHEN,,349.00,272.00,INR,18,,EA,1,,ACTIVE,,
+905400000073,DM-ZUD-007,Zudio Glass set of 6,Zudio,HOME-KITCHEN,,599.00,492.00,INR,18,,EA,1,,ACTIVE,,
+905400000080,DM-ZUD-008,Zudio Storage jar,Zudio,HOME-KITCHEN,,179.00,132.00,INR,18,,EA,1,,ACTIVE,,
+905400000097,DM-ZUD-009,Zudio Tea kettle,Zudio,HOME-KITCHEN,,899.00,742.00,INR,18,,EA,1,,ACTIVE,,
+905400000103,DM-ZUD-010,Zudio Cutlery set,Zudio,HOME-KITCHEN,,699.00,592.00,INR,18,,EA,1,,ACTIVE,,

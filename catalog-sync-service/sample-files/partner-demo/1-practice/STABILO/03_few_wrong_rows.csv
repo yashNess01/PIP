@@ -1,0 +1,11 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+905200000112,DM-STB-011,Stabilo Roller pen blue Classic,Stabilo,STAT-PEN,,90.00,80.00,INR,18,,EA,1,,ACTIVE,,
+905200000129,DM-STB-012,Stabilo Roller pen black Classic,Stabilo,STAT-PEN,,90.00,80.00,INR,18,,EA,1,,ACTIVE,,
+905200000136,DM-STB-013,Stabilo Roller pen red Classic,Stabilo,STAT-PEN,,90.00,80.00,INR,18,,EA,1,,ACTIVE,,
+905200000143,DM-STB-014,Stabilo Sketch pens set of 12 Classic,Stabilo,STAT-PEN,,240.00,210.00,INR,18,,EA,1,,ACTIVE,,
+905200000150,DM-STB-015,Stabilo Permanent marker Classic,Stabilo,STAT-PEN,,60.00,52.00,INR,18,,EA,1,,ACTIVE,,
+905200000167,DM-STB-016,Stabilo Whiteboard marker Classic,Stabilo,STAT-PEN,,55.00,48.00,INR,18,,EA,1,,ACTIVE,,
+905200000174,DM-STB-017,Stabilo Fountain pen Classic,Stabilo,STAT-PEN,,350.00,299.00,INR,18,,EA,1,,ACTIVE,,
+905200000181,DM-STB-018,Stabilo Ink cartridge pack Classic,Stabilo,STAT-PEN,,150.00,130.00,INR,18,,EA,1,,ACTIVE,,
+905200000198,DM-STB-019,Stabilo Correction pen Classic,Stabilo,STAT-PEN,,45.00,95.00,INR,18,,EA,1,,ACTIVE,,
+905200000204,DM-STB-020,Stabilo Pen refill pack Classic,Stabilo,STAT-PEN,,70.00,62.00,USD,18,,EA,1,,ACTIVE,,

@@ -7,6 +7,7 @@ import com.company.catalogsync.dto.response.DeactivationPreview;
 import com.company.catalogsync.dto.response.RunDetail;
 import com.company.catalogsync.dto.response.UploadReport;
 import com.company.catalogsync.enums.RunStatus;
+import com.company.catalogsync.enums.TriggerType;
 import com.company.catalogsync.enums.UploadMode;
 import com.company.catalogsync.exception.BusinessException;
 import com.company.catalogsync.ingestion.RateLimiter;
@@ -59,13 +60,15 @@ public class IngestionController {
     @Operation(summary = "Upload a CSV",
             description = "Answers with the result: 200 loaded (with any rejected rows) or waiting for a decision, 422 file refused "
                     + "with the rows to correct. 202 with the run id when the file takes longer than uploads.sync-timeout, or always "
-                    + "when uploads.sync-response=false. 200 with the report for mode=validate. 400 when the file is not a .csv, is empty or is over 5 MB (nothing is stored). 409 DUPLICATE_FILE / RUN_IN_PROGRESS, 429 rate limited.")
+                    + "when uploads.sync-response=false or the header Prefer: respond-async is sent. 200 with the report for mode=validate. 400 when the file is not a .csv, is empty or is over 5 MB (nothing is stored). 409 DUPLICATE_FILE / RUN_IN_PROGRESS, 429 rate limited.")
     public ResponseEntity<Object> upload(
             @RequestPart("file") MultipartFile file,
             @RequestParam("partnerCode") String partnerCode,
             @Parameter(description = "validate = dry run, no load") @RequestParam(name = "mode", required = false) String mode,
             @Parameter(description = "Run id whose fixed rejects this file resubmits") @RequestParam(name = "resubmitOf", required = false) String resubmitOf,
-            @RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey) throws IOException {
+            @RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey,
+            @Parameter(description = "respond-async = answer 202 at once, the result comes by email") @RequestHeader(name = "Prefer", required = false) String prefer,
+            @Parameter(description = "SCHEDULED = started by a schedule outside the application (client-job/), saved as the trigger type of the run") @RequestHeader(name = "X-Trigger-Type", required = false) String triggerType) throws IOException {
         log.debug("upload: partnerCode={}, mode={}, resubmitOf={}, fileName={}",
                 partnerCode, mode, resubmitOf, file.getOriginalFilename());
         AccessScope scope = CurrentUser.scope();
@@ -83,7 +86,8 @@ public class IngestionController {
         IngestionAccepted accepted;
         try (InputStream in = file.getInputStream()) {
             accepted = ingestion.upload(new UploadCommand(partnerCode, file.getOriginalFilename(), in,
-                    uploadMode, resubmitOf, idempotencyKey, scope));
+                    uploadMode, resubmitOf, idempotencyKey, scope, prefer != null && prefer.toLowerCase().contains("respond-async"),
+                    TriggerType.SCHEDULED.dbValue().equalsIgnoreCase(triggerType)));
         }
         if (uploadMode == UploadMode.VALIDATE) {
             log.debug("upload: dry run complete, runId={}", accepted.runId());

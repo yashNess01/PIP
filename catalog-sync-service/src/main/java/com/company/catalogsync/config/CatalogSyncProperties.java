@@ -14,6 +14,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.support.CronExpression;
 import org.springframework.util.unit.DataSize;
 import org.springframework.validation.annotation.Validated;
@@ -114,11 +115,13 @@ public record CatalogSyncProperties(
         }
     }
 
+    /** nightlyCron "-" switches the built-in nightly job off; the loads are then started from outside (client-job/). */
     public record Schedule(@DefaultValue("0 0 2 * * *") @NotBlank String nightlyCron) {
 
-        @AssertTrue(message = "nightly-cron must be a valid 6-field Spring cron expression, e.g. \"0 0 2 * * *\"")
+        @AssertTrue(message = "nightly-cron must be a valid 6-field Spring cron expression, e.g. \"0 0 2 * * *\", or \"-\" to switch the job off")
         public boolean isNightlyCronValid() {
-            return nightlyCron != null && CronExpression.isValidExpression(nightlyCron);
+            return Scheduled.CRON_DISABLED.equals(nightlyCron)
+                    || (nightlyCron != null && CronExpression.isValidExpression(nightlyCron));
         }
     }
 

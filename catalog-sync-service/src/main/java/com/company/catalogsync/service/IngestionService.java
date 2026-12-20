@@ -12,8 +12,8 @@ public interface IngestionService {
 
     IngestionAccepted upload(UploadCommand cmd);
 
-    /** POST /runs: runs the partner's configured pull source now. */
-    TriggerResult trigger(String partnerCode, AccessScope scope);
+    /** POST /runs: runs the partner's configured pull source now. trigger: MANUAL, or SCHEDULED for a schedule outside the application. */
+    TriggerResult trigger(String partnerCode, TriggerType trigger, AccessScope scope);
 
     /** POST /runs/{id}/retry: re-runs a FAILED run from its archived input (or re-pulls the API). */
     IngestionAccepted retry(String runUuid, AccessScope scope);

@@ -25,6 +25,7 @@ import com.company.catalogsync.service.UploadReportService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -38,6 +39,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -66,11 +68,13 @@ public class RunController {
     @PreAuthorize("hasRole('OPERATOR')")
     @Operation(summary = "Manual trigger", description = "Runs the partner's configured source (API, S3 or folder) now. 202 with the files being processed, "
             + "200 when there are no new files, 409 RUN_IN_PROGRESS, 422 NO_PULL_SOURCE / FOLDER_NOT_FOUND.")
-    public ResponseEntity<TriggerResult> trigger(@Valid @RequestBody TriggerRequest request) {
+    public ResponseEntity<TriggerResult> trigger(@Valid @RequestBody TriggerRequest request,
+            @Parameter(description = "SCHEDULED = started by a schedule outside the application (client-job/), saved as the trigger type of the run") @RequestHeader(name = "X-Trigger-Type", required = false) String triggerType) {
         log.debug("trigger: partnerCode={}", request.partnerCode());
         AccessScope scope = CurrentUser.scope();
         rateLimiter.checkClient(scope.principal());
-        TriggerResult result = ingestion.trigger(request.partnerCode(), scope);
+        TriggerType trigger = TriggerType.SCHEDULED.dbValue().equalsIgnoreCase(triggerType) ? TriggerType.SCHEDULED : TriggerType.MANUAL;
+        TriggerResult result = ingestion.trigger(request.partnerCode(), trigger, scope);
         log.info("trigger: partnerCode={}, status={}, runId={}", request.partnerCode(), result.status(), result.runId());
         if (!result.started()) {
             return ResponseEntity.ok(result);

@@ -103,7 +103,7 @@ public class IngestionServiceImpl implements IngestionService {
 
         Long parentId = null;
         String parentProblem = null;
-        TriggerType trigger = TriggerType.UPLOAD;
+        TriggerType trigger = cmd.scheduled() ? TriggerType.SCHEDULED : TriggerType.UPLOAD;
         if (cmd.mode() == UploadMode.RESUBMIT) {
             trigger = TriggerType.RESUBMIT;
             Optional<SyncRunEntity> parent = runs.findByRunUuid(cmd.resubmitOf() == null ? "" : cmd.resubmitOf());
@@ -143,7 +143,7 @@ public class IngestionServiceImpl implements IngestionService {
         Future<?> task = executor.submit(ctx);
         log.debug("upload: runId={} submitted", ctx.runUuid());
         RunStatus status = RunStatus.IN_PROGRESS;
-        if (props.uploads().syncResponse()) {
+        if (props.uploads().syncResponse() && !cmd.respondAsync()) {
             if (executor.await(task, props.uploads().syncTimeout()) && ctx.outcome() != null) {
                 status = ctx.outcome();
             } else {
@@ -155,14 +155,14 @@ public class IngestionServiceImpl implements IngestionService {
 
     /** POST /runs: runs the partner's configured pull source now. */
     @Override
-    public TriggerResult trigger(String partnerCode, AccessScope scope) {
+    public TriggerResult trigger(String partnerCode, TriggerType trigger, AccessScope scope) {
         log.debug("trigger: partnerCode={}", partnerCode);
         PartnerConfig partner = partnerFor(partnerCode, scope);
         if (partner.sourceType() == SourceType.UPLOAD) {
             throw new BusinessException(422, "NO_PULL_SOURCE", "Partner " + partner.code() + " only sends uploads");
         }
         if (partner.sourceType() == SourceType.API) {
-            RunContext ctx = runService.open(new RunOpenRequest(partner, RunMode.LOAD, TriggerType.MANUAL,
+            RunContext ctx = runService.open(new RunOpenRequest(partner, RunMode.LOAD, trigger,
                     SourceType.API, scope.principal(), null, null, 1, null));
             executor.submit(ctx);
             log.info("trigger: partnerCode={}, runId={} submitted (API source)", partnerCode, ctx.runUuid());
@@ -190,7 +190,7 @@ public class IngestionServiceImpl implements IngestionService {
             return new TriggerResult(partner.code(), TriggerResult.NO_FILES, message, null, ready, skipped);
         }
         executor.submit("trigger-" + partner.code(),
-                () -> scheduledSources.runPartner(partner, TriggerType.MANUAL, scope.principal()), () -> { });
+                () -> scheduledSources.runPartner(partner, trigger, scope.principal()), () -> { });
         log.info("trigger: partnerCode={} submitted, {} files", partnerCode, ready.size());
         return new TriggerResult(partner.code(), TriggerResult.IN_PROGRESS,
                 ready.size() + (ready.size() == 1 ? " file" : " files") + " found, processing started", null, ready, skipped);

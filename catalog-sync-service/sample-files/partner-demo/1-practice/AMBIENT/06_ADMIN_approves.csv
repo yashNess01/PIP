@@ -1,0 +1,3 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+905100000014,DM-AMB-001,Ambient Bluetooth speaker,Ambient,ELEC-AUD,,2499.00,1992.00,INR,18,,EA,1,,ACTIVE,,
+905100000021,DM-AMB-002,Ambient Neckband,Ambient,ELEC-AUD,,1299.00,982.00,INR,18,,EA,1,,ACTIVE,,

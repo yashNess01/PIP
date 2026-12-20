@@ -1,0 +1,11 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+905500000010,DM-YOU-001,Yousta Travel mug,Yousta,HOME-KITCHEN,,499.00,392.00,INR,18,,EA,1,,ACTIVE,,
+905500000027,DM-YOU-002,Yousta Steel bottle 750 ml,Yousta,HOME-KITCHEN,,599.00,482.00,INR,18,,EA,1,,ACTIVE,,
+905500000034,DM-YOU-003,Yousta Snack box,Yousta,HOME-KITCHEN,,299.00,242.00,INR,18,,EA,1,,ACTIVE,,
+905500000041,DM-YOU-004,Yousta Soup bowl,Yousta,HOME-KITCHEN,,229.00,172.00,INR,18,,EA,1,,ACTIVE,,
+905500000058,DM-YOU-005,Yousta Cereal bowl,Yousta,HOME-KITCHEN,,249.00,182.00,INR,18,,EA,1,,ACTIVE,,
+905500000065,DM-YOU-006,Yousta Tiffin 3 tier,Yousta,HOME-KITCHEN,,899.00,742.00,INR,18,,EA,1,,ACTIVE,,
+905500000119,DM-YOU-011,Yousta Pressure cooker,Yousta,HOME-KITCHEN,,1999.00,2049.00,INR,18,,EA,1,,ACTIVE,,
+905500000129,DM-YOU-012,Yousta Tawa,Yousta,HOME-KITCHEN,,899.00,749.00,INR,18,,EA,1,,ACTIVE,,
+905500000133,DM-YOU-013,Yousta Grater,Yousta,HOME-KITCHEN,,199.00,159.00,INR,18,,EA,1,,ACTIVE,2026-02-30,
+905500000140,DM-YOU-014,Yousta Peeler,Yousta,WRONG-CAT,,99.00,79.00,INR,18,,EA,1,,ACTIVE,,

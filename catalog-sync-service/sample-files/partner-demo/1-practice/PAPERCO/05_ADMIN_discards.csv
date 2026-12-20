@@ -1,0 +1,6 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+905300000319,DM-PAP-031,PaperCo Notebook A5 Junior,PaperCo,STAT-PAP,,80.00,130.00,INR,18,,EA,1,,ACTIVE,,
+905300000329,DM-PAP-032,PaperCo Notebook A4 Junior,PaperCo,STAT-PAP,,120.00,105.00,INR,18,,EA,1,,ACTIVE,,
+905300000333,DM-PAP-033,PaperCo Spiral pad Junior,PaperCo,STAT-PAP,,95.00,85.00,USD,18,,EA,1,,ACTIVE,,
+905300000340,DM-PAP-034,PaperCo Drawing book Junior,PaperCo,STAT-PAP,,140.00,125.00,INR,18,,EA,1,,ACTIVE,2026-02-30,
+905300000357,DM-PAP-035,PaperCo Graph paper pad Junior,PaperCo,WRONG-CAT,,65.00,58.00,INR,18,,EA,1,,ACTIVE,,

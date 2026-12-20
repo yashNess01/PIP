@@ -1,0 +1,19 @@
+# One file per client. Copy it to clients/<client>.conf and change the values.
+# UPLOAD: the CSV files in FOLDER are sent to the upload API. Use a key with the role PARTNER.
+API_URL=http://localhost:8080
+API_KEY=put-the-key-here
+PARTNER=ZUDIO
+MODE=UPLOAD
+FOLDER=C:/catalog/zudio
+
+# When to run: second minute hour day month weekday (second is always 0)
+#   0 0 2 * * *      every day at 02:00
+#   0 */2 * * * *    every 2 minutes
+#   0 0 */2 * * *    every 2 hours
+SCHEDULE=0 0 2 * * *
+
+# When the application is down: check again every 5 minutes, for up to 60 minutes
+CHECK_MINUTES=5
+WAIT_MINUTES=60
+# When the service is busy: pause between two tries
+RETRY_SECONDS=60

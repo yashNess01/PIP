@@ -1,0 +1,3 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+905300000050,DM-PAP-005,PaperCo Graph paper pad,PaperCo,STAT-PAP,,65.00,58.00,INR,18,,EA,1,,DISCONTINUED,,
+905300000067,DM-PAP-006,PaperCo Envelope pack,PaperCo,STAT-PAP,,50.00,44.00,INR,18,,EA,1,,DISCONTINUED,,

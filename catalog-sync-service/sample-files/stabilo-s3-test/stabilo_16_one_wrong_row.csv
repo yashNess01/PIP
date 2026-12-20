@@ -1,0 +1,6 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+902000000915,STB-T091,Stabilo Chalk marker white,Stabilo,STAT-PEN,,120.00,105.00,INR,18,,EA,1,,ACTIVE,,
+902000000922,STB-T092,Stabilo Chalk marker yellow,Stabilo,STAT-PEN,,120.00,105.00,INR,18,,EA,1,,ACTIVE,,
+902000000939,STB-T093,Stabilo Chalk marker pink,Stabilo,STAT-PEN,,120.00,105.00,INR,18,,EA,1,,ACTIVE,,
+902000000946,STB-T094,Stabilo Chalk marker green,Stabilo,STAT-PEN,,120.00,105.00,INR,18,,EA,1,,ACTIVE,,
+902000000953,STB-T095,Stabilo Chalk marker set of 4,Stabilo,STAT-PEN,,440.00,499.00,INR,18,,EA,1,,ACTIVE,,

@@ -38,7 +38,10 @@ public class ScheduledJobs {
     private final ObjectProvider<SqsAlertConsumer> sqsConsumer;
     private final CatalogSyncProperties props;
 
-    /** 02:00 IST: partner API, S3 and shared folder partners (folder only when its mode is SCHEDULED). */
+    /**
+     * Partner API, S3 and shared folder partners (folder only when its mode is SCHEDULED). Off when nightly-cron is "-";
+     * the script in client-job/ then starts the loads from outside.
+     */
     @Scheduled(cron = "${catalog-sync.schedule.nightly-cron:0 0 2 * * *}", zone = IST)
     @SchedulerLock(name = "nightly-sync", lockAtMostFor = "PT3H", lockAtLeastFor = "PT1M")
     public void nightlySync() {

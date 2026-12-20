@@ -1,0 +1,7 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+905200001010,DM-STB-101,Stabilo Roller pen blue,Stabilo,STAT-PEN,,90.00,77.00,INR,18,,EA,1,,ACTIVE,,
+905200001027,DM-STB-102,Stabilo Roller pen black,Stabilo,STAT-PEN,,90.00,77.00,INR,18,,EA,1,,ACTIVE,,
+905200001034,DM-STB-103,Stabilo Roller pen red,Stabilo,STAT-PEN,,90.00,77.00,INR,18,,EA,1,,ACTIVE,,
+905200001041,DM-STB-104,Stabilo Sketch pens set of 12,Stabilo,STAT-PEN,,240.00,210.00,INR,18,,EA,1,,ACTIVE,,
+905200001058,DM-STB-105,Stabilo Permanent marker,Stabilo,STAT-PEN,,60.00,52.00,INR,18,,EA,1,,ACTIVE,,
+905200001065,DM-STB-106,Stabilo Whiteboard marker,Stabilo,STAT-PEN,,55.00,48.00,INR,18,,EA,1,,ACTIVE,,

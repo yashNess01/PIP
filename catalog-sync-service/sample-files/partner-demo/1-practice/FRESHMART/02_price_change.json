@@ -1,0 +1,14 @@
+{
+  "pages": [
+    [
+      {"gtin": "905600000019", "partner_sku": "DM-FRM-001", "product_name": "FreshMart Potato chips", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "50.00", "price": "42.00", "currency": "INR", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"},
+      {"gtin": "905600000026", "partner_sku": "DM-FRM-002", "product_name": "FreshMart Salted peanuts", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "80.00", "price": "69.00", "currency": "INR", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"},
+      {"gtin": "905600000033", "partner_sku": "DM-FRM-003", "product_name": "FreshMart Banana chips", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "90.00", "price": "77.00", "currency": "INR", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"}
+    ],
+    [
+      {"gtin": "905600000040", "partner_sku": "DM-FRM-004", "product_name": "FreshMart Namkeen mix", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "110.00", "price": "99.00", "currency": "INR", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"},
+      {"gtin": "905600000057", "partner_sku": "DM-FRM-005", "product_name": "FreshMart Roasted chana", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "70.00", "price": "62.00", "currency": "INR", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"},
+      {"gtin": "905600000064", "partner_sku": "DM-FRM-006", "product_name": "FreshMart Multigrain biscuits", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "60.00", "price": "54.00", "currency": "INR", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"}
+    ]
+  ]
+}

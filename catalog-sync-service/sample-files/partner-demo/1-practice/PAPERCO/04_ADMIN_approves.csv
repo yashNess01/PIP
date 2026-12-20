@@ -1,0 +1,11 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+905300000210,DM-PAP-021,PaperCo Notebook A5 Premium,PaperCo,STAT-PAP,,80.00,70.00,INR,18,,EA,1,,ACTIVE,,
+905300000227,DM-PAP-022,PaperCo Notebook A4 Premium,PaperCo,STAT-PAP,,120.00,105.00,INR,18,,EA,1,,ACTIVE,,
+905300000234,DM-PAP-023,PaperCo Spiral pad Premium,PaperCo,STAT-PAP,,95.00,85.00,INR,18,,EA,1,,ACTIVE,,
+905300000241,DM-PAP-024,PaperCo Drawing book Premium,PaperCo,STAT-PAP,,140.00,125.00,INR,18,,EA,1,,ACTIVE,,
+905300000258,DM-PAP-025,PaperCo Graph paper pad Premium,PaperCo,STAT-PAP,,65.00,58.00,INR,18,,EA,1,,ACTIVE,,
+905300000265,DM-PAP-026,PaperCo Envelope pack Premium,PaperCo,STAT-PAP,,50.00,44.00,INR,18,,EA,1,,ACTIVE,,
+905300000272,DM-PAP-027,PaperCo Sticky notes Premium,PaperCo,STAT-PAP,,60.00,110.00,INR,18,,EA,1,,ACTIVE,,
+905300000282,DM-PAP-028,PaperCo Chart paper Premium,PaperCo,STAT-PAP,,30.00,26.00,INR,18,,EA,1,,ACTIVE,,
+905300000296,DM-PAP-029,PaperCo File folder Premium,PaperCo,STAT-PAP,,45.00,40.00,INR,18,,EA,1,,ACTIVE,2026-02-30,
+905300000302,DM-PAP-030,PaperCo Photo paper A4 Premium,PaperCo,WRONG-CAT,,299.00,259.00,INR,18,,EA,1,,ACTIVE,,

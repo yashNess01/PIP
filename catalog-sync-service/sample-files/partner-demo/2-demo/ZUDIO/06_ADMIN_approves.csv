@@ -1,0 +1,3 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+905400000011,DM-ZUD-001,Zudio Coffee mug,Zudio,HOME-KITCHEN,,199.00,149.00,INR,18,,EA,1,,ACTIVE,,
+905400000028,DM-ZUD-002,Zudio Water bottle 1 L,Zudio,HOME-KITCHEN,,399.00,289.00,INR,18,,EA,1,,ACTIVE,,

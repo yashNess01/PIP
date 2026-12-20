@@ -50,6 +50,11 @@ class CatalogSyncPropertiesValidationTest {
                 "catalog-sync.validation.earliest-date=2000-01-01").run(ctx -> assertThat(ctx).hasNotFailed());
     }
 
+    @Test
+    void nightlyJobCanBeSwitchedOff() {
+        runner.withPropertyValues("catalog-sync.schedule.nightly-cron=-").run(ctx -> assertThat(ctx).hasNotFailed());
+    }
+
     @ParameterizedTest(name = "{0}={1} is refused")
     @CsvSource(delimiter = '|', value = {
             "catalog-sync.defaults.reject-threshold-pct   | 120          | rejectThresholdPct",

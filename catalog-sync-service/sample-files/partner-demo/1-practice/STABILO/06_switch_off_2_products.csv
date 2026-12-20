@@ -1,0 +1,3 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+905200000051,DM-STB-005,Stabilo Permanent marker,Stabilo,STAT-PEN,,60.00,52.00,INR,18,,EA,1,,DISCONTINUED,,
+905200000068,DM-STB-006,Stabilo Whiteboard marker,Stabilo,STAT-PEN,,55.00,48.00,INR,18,,EA,1,,DISCONTINUED,,

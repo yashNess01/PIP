@@ -91,7 +91,7 @@ catalog-sync:
     currency: INR
     timezone: Asia/Kolkata
   schedule:
-    nightly-cron:  "0 */2 * * * *" #"0 0 2 * * *"     # 02:00 IST
+    nightly-cron: "${NIGHTLY_CRON:-}"   # "-" = off: client-job/ starts the loads from outside. Built-in job at 02:00 IST: NIGHTLY_CRON="0 0 2 * * *"  NIGHTLY_CRON="0 */2 * * * *"
   scheduling:
     enabled: true
   folder:

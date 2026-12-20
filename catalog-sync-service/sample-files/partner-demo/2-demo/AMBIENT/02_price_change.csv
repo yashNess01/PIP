@@ -1,0 +1,11 @@
+gtin,partner_sku,product_name,brand,category,description,mrp,price,currency,gst_rate,hsn_code,unit_of_measure,net_quantity,image_url,status,launch_date,discontinue_date
+905100000014,DM-AMB-001,Ambient Bluetooth speaker,Ambient,ELEC-AUD,,2499.00,1999.00,INR,18,,EA,1,,ACTIVE,,
+905100000021,DM-AMB-002,Ambient Neckband,Ambient,ELEC-AUD,,1299.00,989.00,INR,18,,EA,1,,ACTIVE,,
+905100000038,DM-AMB-003,Ambient Wired earphones,Ambient,ELEC-AUD,,499.00,399.00,INR,18,,EA,1,,ACTIVE,,
+905100000045,DM-AMB-004,Ambient Over-ear headphones,Ambient,ELEC-AUD,,3499.00,2799.00,INR,18,,EA,1,,ACTIVE,,
+905100000052,DM-AMB-005,Ambient Soundbar 60 W,Ambient,ELEC-AUD,,5999.00,4989.00,INR,18,,EA,1,,ACTIVE,,
+905100000069,DM-AMB-006,Ambient Party speaker,Ambient,ELEC-AUD,,8999.00,7499.00,INR,18,,EA,1,,ACTIVE,,
+905100000076,DM-AMB-007,Ambient Earbuds Lite,Ambient,ELEC-AUD,,1799.00,1399.00,INR,18,,EA,1,,ACTIVE,,
+905100000083,DM-AMB-008,Ambient Earbuds Pro,Ambient,ELEC-AUD,,3999.00,3289.00,INR,18,,EA,1,,ACTIVE,,
+905100000090,DM-AMB-009,Ambient Karaoke mic,Ambient,ELEC-AUD,,1599.00,1249.00,INR,18,,EA,1,,ACTIVE,,
+905100000106,DM-AMB-010,Ambient FM radio,Ambient,ELEC-AUD,,999.00,849.00,INR,18,,EA,1,,ACTIVE,,

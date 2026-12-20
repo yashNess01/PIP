@@ -1,0 +1,18 @@
+{
+  "pages": [
+    [
+      {"gtin": "905600001115", "partner_sku": "DM-FRM-111", "product_name": "FreshMart Potato chips Classic", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "50.00", "price": "45.00", "currency": "INR", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"},
+      {"gtin": "905600001122", "partner_sku": "DM-FRM-112", "product_name": "FreshMart Salted peanuts Classic", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "80.00", "price": "72.00", "currency": "INR", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"},
+      {"gtin": "905600001139", "partner_sku": "DM-FRM-113", "product_name": "FreshMart Banana chips Classic", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "90.00", "price": "80.00", "currency": "INR", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"},
+      {"gtin": "905600001146", "partner_sku": "DM-FRM-114", "product_name": "FreshMart Namkeen mix Classic", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "110.00", "price": "99.00", "currency": "INR", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"},
+      {"gtin": "905600001153", "partner_sku": "DM-FRM-115", "product_name": "FreshMart Roasted chana Classic", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "70.00", "price": "62.00", "currency": "INR", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"}
+    ],
+    [
+      {"gtin": "905600001160", "partner_sku": "DM-FRM-116", "product_name": "FreshMart Multigrain biscuits Classic", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "60.00", "price": "54.00", "currency": "INR", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"},
+      {"gtin": "905600001177", "partner_sku": "DM-FRM-117", "product_name": "FreshMart Oat cookies Classic", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "120.00", "price": "108.00", "currency": "INR", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"},
+      {"gtin": "905600001184", "partner_sku": "DM-FRM-118", "product_name": "FreshMart Rice crackers Classic", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "95.00", "price": "85.00", "currency": "INR", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"},
+      {"gtin": "905600001191", "partner_sku": "DM-FRM-119", "product_name": "FreshMart Popcorn Classic", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "40.00", "price": "90.00", "currency": "INR", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"},
+      {"gtin": "905600001207", "partner_sku": "DM-FRM-120", "product_name": "FreshMart Trail mix Classic", "brand": "FreshMart", "category": "GROC-SNACK", "mrp": "250.00", "price": "225.00", "currency": "USD", "gst_rate": "5", "unit_of_measure": "EA", "net_quantity": "1", "status": "ACTIVE"}
+    ]
+  ]
+}
