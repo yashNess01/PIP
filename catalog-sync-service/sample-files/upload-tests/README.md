@@ -25,7 +25,7 @@ Upload: `POST /api/v1/ingestions/uploads?partnerCode=ZUDIO` (form field `file`);
 | `07_duplicates_in_file.csv` | same GTIN twice: identical row, and different content | COMPLETED_WITH_REJECTS: 10 inserted, R-DUP-IN-FILE row 3, R-DUP-CONFLICT rows 4-5 (3 of 13 = 23%) | VALIDATED |
 | `08_price_change_and_discontinue.csv` | after 01: two new prices, one DISCONTINUED, two unchanged | SUCCEEDED: 3 updated, 2 unchanged; price history written | VALIDATED |
 | `09_not_a_csv.txt` | wrong file type | HTTP 400 `INVALID_FILE_TYPE` (refused before a run is created) | same |
-| `10_over_5mb.csv` | correct CSV with 9,000 valid rows, but over 5 MB | HTTP 400 `FILE_TOO_LARGE` (refused before a run is created) | same |
+| `10_over_5mb.csv` | correct CSV with 9,000 valid rows, 5.1 MB | Since the upload limit is 200 MB this file is accepted (the old limit was 5 MB). To see HTTP 400 `FILE_TOO_LARGE`, upload a file over 200 MB | same |
 
 Notes
 - Blank cells count as missing. The text `NULL` is not treated as missing: it fails the format check of numeric and

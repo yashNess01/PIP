@@ -2,7 +2,7 @@
 
 Spring Boot service that brings partner product catalogues (India, INR) into one product table. It takes files and pages from four channels (REST upload, S3, shared folder, partner API), validates every row, loads the good ones by hash upsert and keeps the bad ones with reason codes that partners can fix and resubmit.
 
-It implements the design in *Catalog Sync Service Design v1.5* (`docs/` has the Markdown version). The Review 1 demo script is [docs/review-1-demo-script.md](docs/review-1-demo-script.md). For a team demo, use the Word document [docs/Catalog-Sync-Service-Demo.docx](docs/Catalog-Sync-Service-Demo.docx): ER diagram, API flows, validation rules and demo steps.
+Documents: [docs/Catalog-Sync-Service-High-Level-Design.docx](docs/Catalog-Sync-Service-High-Level-Design.docx) (architecture, high-level and low-level design) and [docs/Catalog-Sync-Service-Demo-v3.docx](docs/Catalog-Sync-Service-Demo-v3.docx) (ER diagram, API flows, validation rules and demo steps). Call flows and the ER diagram as text: [docs/call-flow.md](docs/call-flow.md), [docs/er-diagram.md](docs/er-diagram.md).
 
 | | |
 |---|---|
@@ -47,7 +47,7 @@ The folder and S3 paths differ only by `storage` on the laptop; a file in the wr
 | FULL file switches off more than the guard (20%), up to 50% | The uploader confirms or cancels within 24 hours | `QUARANTINED`, an admin decides |
 | FULL file switches off more than 50% | An admin decides | `QUARANTINED`, an admin decides |
 
-**Run statuses:** `IN_PROGRESS`, `SUCCEEDED`, `COMPLETED_WITH_REJECTS`, `QUARANTINED`, `DISCARDED`, `REJECTED_FILE`, `SKIPPED_DUPLICATE`, `VALIDATED` (dry run), `FAILED`. Details are in [docs/enum-reference.md](docs/enum-reference.md).
+**Run statuses:** `IN_PROGRESS`, `SUCCEEDED`, `COMPLETED_WITH_REJECTS`, `QUARANTINED`, `DISCARDED`, `REJECTED_FILE`, `SKIPPED_DUPLICATE`, `VALIDATED` (dry run), `FAILED`.
 
 ## Run it
 
@@ -67,7 +67,6 @@ Needs only Java 21 and a MySQL 8.x (or 5.7) installed locally. Maven is not need
    ```
    Use your own MySQL user and password. Without these parameters the script connects to the database `catalog_sync` as `catalog`, and that user has no rights on it. `-Polling` also watches `data\inbound\<PARTNER>` every 15 s.
    On macOS or Linux: `scripts/local/run-local.sh --polling`. If PowerShell blocks scripts, run `Set-ExecutionPolicy -Scope Process Bypass` in that window first.
-3. Run the Review 1 demo in a second window: `.\scripts\local\demo-review1.ps1` (one step per Enter).
 
 What `local-fs` uses on the laptop:
 
@@ -87,7 +86,7 @@ To start again from an empty database, run `db/drop-all.sql` (or drop and re-cre
 
 ### Option B: laptop app against a real AWS account (aws-dev)
 
-The app runs on the laptop with the local MySQL (as in Option A), but uses real S3, Secrets Manager and SNS to SQS in `ap-south-1`. Step-by-step account setup, costs and teardown are in [docs/aws-setup-guide.md](docs/aws-setup-guide.md).
+The app runs on the laptop with the local MySQL (as in Option A), but uses real S3, Secrets Manager and SNS to SQS in `ap-south-1`. This setup has not been run yet.
 
 1. In AWS CloudShell: `bash scripts/aws/create-resources.sh <alert-email>`. It creates the buckets, queues, topic, secret, a least-privilege IAM user, a $5 budget, and writes `catalog-sync-aws.env`.
 2. Download that env file and keep it outside the project folder. It holds an access key: never commit it.
@@ -192,7 +191,7 @@ All paths start with `/api/v1`. Responses contain no links; build the next call 
 | 200 `CONFIRMATION_REQUIRED` / `ADMIN_APPROVAL_REQUIRED` | Nothing loaded yet, a decision is needed |
 | 202 | Slower than 30 s (or `uploads.sync-response=false`, or the header `Prefer: respond-async`): read `/runs/{id}/report` |
 | 409 `DUPLICATE_FILE` / `RUN_IN_PROGRESS` | Same content already processed / another run of this partner is active |
-| 400 `INVALID_FILE_TYPE` / `FILE_TOO_LARGE` / `EMPTY_FILE` | Not a .csv (or a renamed Word, Excel or zip file) / over 5 MB / 0 bytes. Checked first: no run is created and no email is sent. Same for a dry run |
+| 400 `INVALID_FILE_TYPE` / `FILE_TOO_LARGE` / `EMPTY_FILE` | Not a .csv (or a renamed Word, Excel or zip file) / over 200 MB / 0 bytes. Checked first: no run is created and no email is sent. Same for a dry run |
 | 422 `FILE_REJECTED` / 422 `TOO_MANY_REJECTS` | Wrong header, no data rows, not UTF-8, too many rows / over the reject threshold |
 | 429 | Rate limit, see `Retry-After` |
 
@@ -260,6 +259,27 @@ Files that were already loaded are skipped as duplicates (`SKIPPED_DUPLICATE`). 
 ## Nightly job outside the application
 
 `client-job/` is independent of the application. Each client has its own settings file and its own time (`SCHEDULE`, a cron line), so a time can change without a restart. Start it with `bash run-client-job.sh <client>`. Guide: [client-job/README.md](client-job/README.md).
+
+## Scheduled jobs inside the application
+
+All times are in `application.yml` (IST). A change needs a restart.
+
+| Job | Setting | Default |
+|---|---|---|
+| Pull API / S3 / folder partners | `schedule.nightly-cron` (`NIGHTLY_CRON`) | off (`-`): `client-job/` starts the loads |
+| Folder polling (only `folder.mode: POLLING`) | `folder.poll-interval` | 30s |
+| Send waiting emails | `jobs.outbox-relay-every` | 10s |
+| Crashed runs -> FAILED, one auto retry | `jobs.stale-run-check-every` | 5m |
+| Rejects older than 7 days (`retention.rejects`) | `jobs.reject-cleanup-cron` | `0 30 3 * * *` |
+| Staging rows, sent emails, raw files | `jobs.staging-cleanup-cron` | `0 45 3 * * *` |
+| Products switched off over 180 days (deleted) | `jobs.inactive-product-purge-cron` | `0 0 4 * * SUN` |
+| Run history older than 7 days (`retention.runs`) | `jobs.run-history-purge-cron` | `0 30 4 1 * *` |
+| Old keys after rotation | `jobs.rotated-key-cleanup-cron` | `0 15 * * * *` |
+
+Any `...-cron` set to `"-"` switches that one job off. `scheduling.enabled: false` switches **every** job above off
+in that instance, including emails and crash recovery (used by the integration tests). How long data is kept is
+`retention.*`. Deleting a run also deletes its file hash (`ingested_file`), so after `retention.runs` the same file
+can be loaded again. To test a clean-up job now, set its cron to `"0 */2 * * * *"` (every 2 minutes) and restart.
 
 ## Emails
 
@@ -370,7 +390,7 @@ All settings live under `catalog-sync.*` in `application.yml` and bind to `Catal
 
 | Setting | Default |
 |---|---|
-| `limits.upload-max` / `file-max` / `max-rows` | 5 MB / 10 MB / 10,000 |
+| `limits.upload-max` / `file-max` / `max-rows` | 200 MB / 250 MB / 1,000,000 (keep `spring.servlet.multipart.max-file-size` equal to `upload-max`). See [Big files](#big-files-up-to-1000000-rows) |
 | `defaults.reject-threshold-pct` / `deactivation-guard-pct` | 25 / 20 (overridable per partner) |
 | `uploads.sync-response` / `sync-timeout` | `true` (`UPLOAD_SYNC_RESPONSE`) / 30s: an upload answers with its result; `false` = always 202. Scheduled feeds always run in the background |
 | `uploads.confirm-max-pct` / `confirm-expires-after` | 50 / 24h: up to this share the uploader confirms switching products off, above it an admin decides |
@@ -378,7 +398,7 @@ All settings live under `catalog-sync.*` in `application.yml` and bind to `Catal
 | `schedule.nightly-cron` | `-` = built-in nightly job off (`NIGHTLY_CRON`); the loads are started by `client-job/`. `0 0 2 * * *` = built-in job at 02:00 IST |
 | `folder.mode` | `SCHEDULED` (nightly) or `POLLING` |
 | `rate-limits.per-client-per-minute` / `dry-runs-per-partner-per-hour` | 60 / 20 |
-| `retention.*` | rejects 90d, staging 7d, inactive products 180d, runs 365d, raw files 400d |
+| `retention.*` | rejects 7d, staging 7d, inactive products 180d, runs 7d, raw files 400d |
 | `validation.categories` / `gst-rates` / `units` | configurable lists |
 | `validation.earliest-date` / `max-days-ahead` | 2000-01-01 / 365 (date rules) |
 | `secrets.provider` | `LOCAL` (config / env vars) or `AWS` (Secrets Manager) |
@@ -429,7 +449,7 @@ secrets/         SecretsProvider interface; secrets/impl/ AWS Secrets Manager or
 lock/            PartnerLock interface (one lock per partner); lock/impl/ ShedLock on MySQL
 security/        API key filter, JWT converter, roles, SecurityConfig
 client-job/      nightly script outside the application: one settings file and one schedule per client
-scripts/local/   run on the laptop: create-database.sql, run-local.ps1 / .sh, demo-review1.ps1
+scripts/local/   run on the laptop: create-database.sql, run-local.ps1 / .sh
 util/            small helpers (CSV escaping, hashing, decimals, temp files, paging, threshold maths)
 ```
 
@@ -451,3 +471,39 @@ Typical changes:
 - Partner API contract: `GET {base}/products?page=N&size=S` or cursor paging, returning `{"items": [...], "nextCursor": ...}`.
 - Emails are sent per file. There is no single summary for all files of one trigger or nightly run.
 - The client job waits up to 60 minutes (`WAIT_MINUTES`) when the application is down. After that the files stay in the folder for the next night; the problem is only in the log, no email is sent.
+
+## Big files (up to 1,000,000 rows)
+
+The client needs files of up to 1 million rows. Limits: upload 200 MB, folder/S3/API file 250 MB, 1,000,000 rows
+(a 1,000,001-row file is refused with F-ROWS). A row of the template is about 150 bytes, so 1 million rows is about
+140-170 MB.
+
+What makes it work for big files:
+
+- The file is read row by row and staged in chunks of 1,000; products are written in batches of 500, each in its own
+  short transaction. The whole file is never held in memory (1,000,000 rows validated with a 128 MB heap).
+- The duplicate check per chunk uses two index lookups (UNION) instead of `gtin IN (...) OR partner_sku IN (...)`.
+  With OR, MySQL read every row already staged for the run once per chunk: staging 1,000,000 rows took 14 minutes
+  instead of 1 minute.
+- Staged rows are deleted in slices of 10,000, not one huge DELETE.
+- The summary email counts the rejects per reason without loading the rows. Up to 20,000 rejected rows the CSV is
+  attached; above that the email gives the `/rejects/export` link (an attachment that size would be refused by mail
+  servers). The upload answer lists only the first 20 rejected rows.
+- An upload of that size answers 202 after 30 s (`uploads.sync-timeout`) and finishes in the background; follow it
+  with `GET /api/v1/runs/{runId}`.
+
+Measured on 23 Dec 2026 on a test machine (2 CPUs, MySQL 8.0 with default settings: 128 MB buffer pool, binary
+log on). The test ran the application's SQL with its batch sizes. It was not the full running application:
+
+| Step | 1st load (1,000,000 new products) | Same file again (all unchanged) |
+|---|---|---|
+| Read + stage (chunks of 1,000) | 66 s | 48-56 s |
+| Conflict checks and counts | 1 s | 11-13 s |
+| Write products (2,000 batches of 500) | 190 s | 43 s (measured with a 1 GB buffer pool) |
+| Delete staged rows | 45 s | 38 s |
+| **Total database work** | **about 5 min** | **about 2.5 min** |
+
+Reading and checking the rules for 1,000,000 rows took 7 s more. Not measured: the whole application end to end,
+a file where most rows change price, the partner API feed with 1,000,000 rows, and two big files at the same time.
+Test files: `sample-files/one-million/`.
+

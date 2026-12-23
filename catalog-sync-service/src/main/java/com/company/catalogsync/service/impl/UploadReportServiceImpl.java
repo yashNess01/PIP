@@ -56,7 +56,7 @@ public class UploadReportServiceImpl implements UploadReportService {
         BigDecimal threshold = partner.rejectThresholdPct() == null
                 ? props.defaults().rejectThresholdPct() : partner.rejectThresholdPct();
         List<RejectLine> rejects = run.getRejectedCount() == 0 ? List.of()
-                : firstRows(rejectDetails.load(runUuid), props.uploads().maxRowsInResponse());
+                : rejectDetails.loadFirst(runUuid, props.uploads().maxRowsInResponse()); // never all: a big file can have 250,000
         return new UploadReport(run.getRunUuid(), run.getStatus().dbValue(), result(run), OutboxWriter.statusText(run), partner.code(),
                 run.getFileName(), RunQueryServiceImpl.counts(run), run.getRejectRatio(), threshold, run.getErrorCode(),
                 run.getErrorMessage(), rejects, preview(run, partner));
@@ -131,9 +131,4 @@ public class UploadReportServiceImpl implements UploadReportService {
         };
     }
 
-    /** All reasons of the first rows: a row with two problems gives two lines, so rows are counted, not lines. */
-    static List<RejectLine> firstRows(List<RejectLine> lines, int maxRows) {
-        List<Integer> rows = lines.stream().map(RejectLine::rowNumber).distinct().limit(maxRows).toList();
-        return rows.isEmpty() ? List.of() : lines.stream().filter(l -> l.rowNumber() <= rows.getLast()).toList();
-    }
 }

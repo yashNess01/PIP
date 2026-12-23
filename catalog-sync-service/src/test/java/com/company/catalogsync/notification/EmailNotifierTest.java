@@ -52,7 +52,7 @@ class EmailNotifierTest {
 
     @Test
     void summaryWithRejectsHasTextHtmlAndCsvAttachment() throws Exception {
-        when(loader.load(EmailFixtures.RUN)).thenReturn(EmailFixtures.rejects());
+        when(loader.reasonGroups(EmailFixtures.RUN)).thenReturn(RunSummaryEmail.groups(EmailFixtures.rejects()));
         when(loader.rejectsFile(EmailFixtures.RUN)).thenReturn(Optional.of(
                 "row_number,reject_ref,gtin,partner_sku,error_description,how_to_fix\r\n3,ref-1,901234567899,AMB-1002,R-UNIT-OF-MEASURE,x\r\n".getBytes()));
 
@@ -78,13 +78,34 @@ class EmailNotifierTest {
     }
 
     @Test
+    void bigRunGetsTheExportLinkInsteadOfAnAttachment() throws Exception {
+        int rejected = EmailNotifier.MAX_ATTACHED_ROWS + 1;
+        when(loader.reasonGroups(EmailFixtures.RUN)).thenReturn(List.of(
+                new RunSummaryEmail.ReasonGroup("R-PRICE-ABOVE-MRP", "Price is above MRP", "Lower the price", rejected)));
+
+        MimeMessage msg = notifier.build(EventType.RUN_SUMMARY, EmailFixtures.summary(1_000_000, rejected), List.of("data@ambient.example"));
+        msg.saveChanges();
+        List<Part> parts = new ArrayList<>();
+        flatten(msg, parts);
+        String text = (String) parts.stream().filter(p -> isMime(p, "text/plain") && !isAttachment(p)).findFirst().orElseThrow().getContent();
+        String html = (String) parts.stream().filter(p -> isMime(p, "text/html")).findFirst().orElseThrow().getContent();
+
+        assertThat(parts).noneMatch(EmailNotifierTest::isAttachment);
+        verify(loader, never()).rejectsFile(any());
+        verify(loader, never()).load(any()); // the rows are never all read into memory
+        assertThat(text).contains("too many rows to attach", rejected + " rows", "/rejects/export")
+                .contains("[R-PRICE-ABOVE-MRP]: " + rejected + " rows").doesNotContain("ATTACHED FILE");
+        assertThat(html).contains("too many rows to attach", "/rejects/export");
+    }
+
+    @Test
     void cleanSummaryDoesNotReadRejectsOrAttachAnything() throws Exception {
         MimeMessage msg = notifier.build(EventType.RUN_SUMMARY, EmailFixtures.summary(10, 0), List.of("data@ambient.example"));
         msg.saveChanges();
         List<Part> parts = new ArrayList<>();
         flatten(msg, parts);
         assertThat(parts).noneMatch(EmailNotifierTest::isAttachment);
-        verify(loader, never()).load(any());
+        verify(loader, never()).reasonGroups(any());
     }
 
     @Test
@@ -94,7 +115,7 @@ class EmailNotifierTest {
         assertThat(msg.isMimeType("text/plain")).isTrue();
         assertThat((String) msg.getContent()).contains("Rejected:      3", "counts only", "attached as one file to the separate")
                 .doesNotContain("AMB-1002", "rejects/export");
-        verify(loader, never()).load(any());
+        verify(loader, never()).reasonGroups(any());
     }
 
     @Test

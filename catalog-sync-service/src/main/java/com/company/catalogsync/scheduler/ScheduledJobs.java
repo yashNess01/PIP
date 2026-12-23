@@ -60,7 +60,7 @@ public class ScheduledJobs {
         }
     }
 
-    @Scheduled(fixedDelayString = "10s", initialDelayString = "10s")
+    @Scheduled(fixedDelayString = "${catalog-sync.jobs.outbox-relay-every:10s}", initialDelayString = "10s")
     @SchedulerLock(name = "outbox-relay", lockAtMostFor = "PT5M")
     public void outboxRelay() {
         outboxRelay.publishPending();
@@ -79,20 +79,21 @@ public class ScheduledJobs {
         }
     }
 
-    @Scheduled(fixedDelayString = "5m", initialDelayString = "1m")
+    // Keep this well under catalog-sync.retention.stale-run-after (10m), or crashed runs hold the partner lock longer.
+    @Scheduled(fixedDelayString = "${catalog-sync.jobs.stale-run-check-every:5m}", initialDelayString = "1m")
     @SchedulerLock(name = "stale-run-recovery", lockAtMostFor = "PT10M")
     public void staleRunRecovery() {
         housekeeping.recoverStaleRuns();
         housekeeping.autoRetrySourceFailures();
     }
 
-    @Scheduled(cron = "0 30 3 * * *", zone = IST)
+    @Scheduled(cron = "${catalog-sync.jobs.reject-cleanup-cron:0 30 3 * * *}", zone = IST)
     @SchedulerLock(name = "reject-cleanup", lockAtMostFor = "PT1H")
     public void rejectCleanup() {
         log.info("Reject cleanup removed {} rows", housekeeping.purgeRejects());
     }
 
-    @Scheduled(cron = "0 45 3 * * *", zone = IST)
+    @Scheduled(cron = "${catalog-sync.jobs.staging-cleanup-cron:0 45 3 * * *}", zone = IST)
     @SchedulerLock(name = "staging-cleanup", lockAtMostFor = "PT1H")
     public void stagingCleanup() {
         log.info("Staging cleanup removed {} rows", housekeeping.purgeStaging());
@@ -100,20 +101,20 @@ public class ScheduledJobs {
         housekeeping.purgeRawFiles();
     }
 
-    @Scheduled(cron = "0 0 4 * * SUN", zone = IST)
+    @Scheduled(cron = "${catalog-sync.jobs.inactive-product-purge-cron:0 0 4 * * SUN}", zone = IST)
     @SchedulerLock(name = "inactive-product-purge", lockAtMostFor = "PT2H")
     public void inactiveProductPurge() {
         log.info("Inactive product purge removed {} products", housekeeping.purgeInactiveProducts());
     }
 
-    @Scheduled(cron = "0 30 4 1 * *", zone = IST)
+    @Scheduled(cron = "${catalog-sync.jobs.run-history-purge-cron:0 30 4 1 * *}", zone = IST)
     @SchedulerLock(name = "run-history-purge", lockAtMostFor = "PT2H")
     public void runHistoryPurge() {
         log.info("Run history purge removed {} runs", housekeeping.purgeRuns());
     }
 
     /** Removes rotated-out API keys whose grace period has ended (auth refuses them already; this tidies the table). */
-    @Scheduled(cron = "0 15 * * * *", zone = IST)
+    @Scheduled(cron = "${catalog-sync.jobs.rotated-key-cleanup-cron:0 15 * * * *}", zone = IST)
     @SchedulerLock(name = "rotated-key-cleanup", lockAtMostFor = "PT10M")
     public void rotatedKeyCleanup() {
         int cleared = apiClients.clearExpiredPreviousKeys();

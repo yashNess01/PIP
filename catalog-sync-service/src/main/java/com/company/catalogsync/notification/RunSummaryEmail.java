@@ -4,6 +4,7 @@ import com.company.catalogsync.model.RejectLine;
 import com.company.catalogsync.model.RunEventPayload;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +26,10 @@ public final class RunSummaryEmail {
     public record ReasonGroup(String code, String description, String howToFix, int rows) {
     }
 
+    /** Reasons affecting the most rows first; equal counts by code. */
+    public static final Comparator<ReasonGroup> MOST_ROWS_FIRST =
+            (a, b) -> a.rows() != b.rows() ? Integer.compare(b.rows(), a.rows()) : a.code().compareTo(b.code());
+
     public static String attachmentName(RunEventPayload e) {
         return "rejected-rows-" + e.partnerCode() + "-" + e.runId() + ".csv";
     }
@@ -36,13 +41,21 @@ public final class RunSummaryEmail {
         return byCode.values().stream()
                 .map(ls -> new ReasonGroup(ls.getFirst().reasonCode(), ls.getFirst().description(), ls.getFirst().howToFix(),
                         (int) ls.stream().mapToInt(RejectLine::rowNumber).distinct().count()))
-                .sorted((a, b) -> a.rows() != b.rows() ? Integer.compare(b.rows(), a.rows()) : a.code().compareTo(b.code()))
+                .sorted(MOST_ROWS_FIRST)
                 .toList();
     }
 
     // ------------------------------------------------------------------ plain text
 
     public static String text(RunEventPayload e, List<RejectLine> lines) {
+        return text(e, groups(lines), true);
+    }
+
+    /**
+     * attached = false: the rejected rows were too many to attach (EmailNotifier.MAX_ATTACHED_ROWS), so the email
+     * says where to download them instead.
+     */
+    public static String text(RunEventPayload e, List<ReasonGroup> groups, boolean attached) {
         StringBuilder sb = new StringBuilder();
         sb.append("Hello,\n\nHere is the result of your catalog update.\n\n");
         sb.append("Partner:     ").append(e.partnerName()).append(" (").append(e.partnerCode()).append(")\n");
@@ -60,16 +73,23 @@ public final class RunSummaryEmail {
         if (e.errorMessage() != null) {
             sb.append("Detail: ").append(e.errorMessage()).append("\n\n");
         }
-        if (!lines.isEmpty()) {
+        if (!groups.isEmpty()) {
             sb.append("WHY ROWS WERE REJECTED\n");
-            for (ReasonGroup g : groups(lines)) {
+            for (ReasonGroup g : groups) {
                 sb.append("  - ").append(g.description()).append(" [").append(g.code()).append("]: ")
                         .append(g.rows()).append(g.rows() == 1 ? " row" : " rows").append('\n');
                 sb.append("    How to fix: ").append(nz(g.howToFix())).append('\n');
             }
             sb.append('\n');
-            sb.append("ATTACHED FILE: ").append(attachmentName(e)).append('\n');
-            sb.append("It lists every rejected row with its row number, what is wrong and how to fix it.\n");
+            if (attached) {
+                sb.append("ATTACHED FILE: ").append(attachmentName(e)).append('\n');
+                sb.append("It lists every rejected row with its row number, what is wrong and how to fix it.\n");
+            } else {
+                sb.append("REJECTED ROWS FILE: too many rows to attach to an email (").append(e.counts().get("rejected"))
+                        .append(" rows). Download it with your API key:\n");
+                sb.append("  GET ").append(exportLink(e)).append('\n');
+                sb.append("It lists every rejected row with its row number, what is wrong and how to fix it.\n");
+            }
             if (REJECTED_FILE.equals(e.status())) {
                 sb.append("Nothing was loaded, so correct the rows in your own file and send the whole file again.\n");
             } else {
@@ -91,8 +111,12 @@ public final class RunSummaryEmail {
     // ------------------------------------------------------------------ HTML
 
     public static String html(RunEventPayload e, List<RejectLine> lines) {
+        return html(e, groups(lines), true);
+    }
+
+    public static String html(RunEventPayload e, List<ReasonGroup> groups, boolean attached) {
         var c = e.counts();
-        boolean rejected = !lines.isEmpty();
+        boolean rejected = !groups.isEmpty();
         StringBuilder h = new StringBuilder(8_192);
         h.append("<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>").append(esc(e.partnerName())).append("</title></head>");
         h.append("<body style=\"font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1f2933;margin:0;padding:16px\">");
@@ -120,14 +144,22 @@ public final class RunSummaryEmail {
             h.append("<h3 style=\"margin:20px 0 8px\">Why rows were rejected</h3>");
             h.append("<table style=\"border-collapse:collapse\">");
             h.append("<tr>").append(th("Reason")).append(th("Rows")).append(th("How to fix")).append("</tr>");
-            for (ReasonGroup g : groups(lines)) {
+            for (ReasonGroup g : groups) {
                 h.append("<tr>").append(td(esc(g.description()) + "<br><span style=\"color:#7b8794;font-size:12px\">"
                         + esc(g.code()) + "</span>")).append(td(String.valueOf(g.rows()))).append(td(esc(nz(g.howToFix())))).append("</tr>");
             }
             h.append("</table>");
-            h.append("<h3 style=\"margin:20px 0 4px\">Attached file</h3>");
-            h.append("<p style=\"margin-top:4px\"><b>").append(esc(attachmentName(e)))
-                    .append("</b> lists every rejected row with its row number, what is wrong and how to fix it.");
+            if (attached) {
+                h.append("<h3 style=\"margin:20px 0 4px\">Attached file</h3>");
+                h.append("<p style=\"margin-top:4px\"><b>").append(esc(attachmentName(e)))
+                        .append("</b> lists every rejected row with its row number, what is wrong and how to fix it.");
+            } else {
+                h.append("<h3 style=\"margin:20px 0 4px\">Rejected rows file</h3>");
+                h.append("<p style=\"margin-top:4px\">There are too many rows to attach to an email (")
+                        .append(c.get("rejected")).append(" rows). Download the file with your API key: <code>GET ")
+                        .append(esc(exportLink(e))).append("</code>. It lists every rejected row with its row number, "
+                                + "what is wrong and how to fix it.");
+            }
             if (REJECTED_FILE.equals(e.status())) {
                 h.append(" Nothing was loaded, so correct the rows in your own file and send the whole file again.");
             } else {
@@ -150,6 +182,12 @@ public final class RunSummaryEmail {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /** The rejects export of the run (needs the partner's own credentials). */
+    static String exportLink(RunEventPayload e) {
+        String link = e.links().get("rejects");
+        return link != null ? link : e.links().get("run") + "/rejects/export";
+    }
 
     private static int loaded(RunEventPayload e) {
         var c = e.counts();

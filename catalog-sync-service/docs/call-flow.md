@@ -1,6 +1,6 @@
 # Catalog Sync Service: Call Flows
 
-[Technical specification](technical-specification.md) · [High-level architecture](high-level-architecture.md) · [Call flows](call-flow.md) · [ER diagram](er-diagram.md)
+[Call flows](call-flow.md) · [ER diagram](er-diagram.md) · Design and demo: `Catalog-Sync-Service-High-Level-Design.docx`, `Catalog-Sync-Service-Demo-v3.docx`
 
 Version 1.4 · December 2026
 
@@ -32,7 +32,6 @@ flowchart TB
   thr -->|no| quar["upload: file refused, back to the uploader<br/>automatic feed: QUARANTINED, admin decides"]
   promo & quar & validated --> fin["Finalise run<br/>status · counts · unlock · outbox events"]
 ```
-<sub>Rendered image: [images/03-si-flow.png](images/03-si-flow.png)</sub>
 
 ## 2. Nightly scheduled run (partner API, S3, shared folder)
 
@@ -78,7 +77,6 @@ sequenceDiagram
   OB->>DB: poll PENDING events (every 10 s)
   OB->>OB: publish to SNS: alerts + RUN_SUMMARY
 ```
-<sub>Rendered image: [images/05-seq-nightly.png](images/05-seq-nightly.png)</sub>
 
 ## 3. On-demand upload, dry run and resubmission
 
@@ -131,7 +129,6 @@ sequenceDiagram
   U->>C: GET /api/v1/runs/{runId}/rejects/export
   C-->>U: text/csv (reject_ref + original row + reasons)
 ```
-<sub>Rendered image: [images/06-seq-upload.png](images/06-seq-upload.png)</sub>
 
 ## 4. Failure, alerting and supplier run summary
 
@@ -169,7 +166,6 @@ sequenceDiagram
   end
   Note over O,DB: Instance crash: recovery job marks stale IN_PROGRESS runs FAILED (ABANDONED). Retry re-reads the archived file, upsert is idempotent
 ```
-<sub>Rendered image: [images/07-seq-failure.png](images/07-seq-failure.png)</sub>
 
 ## 5. Run states
 
@@ -194,4 +190,3 @@ stateDiagram-v2
   DISCARDED --> [*]
   VALIDATED --> [*]
 ```
-<sub>Rendered image: [images/08-state.png](images/08-state.png)</sub>

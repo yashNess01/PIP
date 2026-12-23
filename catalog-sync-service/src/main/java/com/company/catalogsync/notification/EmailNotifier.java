@@ -5,7 +5,6 @@ import com.company.catalogsync.entity.PartnerContactEntity;
 import com.company.catalogsync.entity.PartnerEntity;
 import com.company.catalogsync.enums.EventType;
 import com.company.catalogsync.enums.SummaryMode;
-import com.company.catalogsync.model.RejectLine;
 import com.company.catalogsync.model.RunEventPayload;
 import com.company.catalogsync.notification.impl.LoggingMailSender;
 import com.company.catalogsync.repository.PartnerContactRepository;
@@ -41,6 +40,12 @@ public class EmailNotifier {
     private final PartnerRepository partners;
     private final PartnerContactRepository contacts;
     private final RejectDetailsLoader rejectDetails;
+    /**
+     * Above this many rejected rows the file is not attached (about 250 bytes a row, so at most about 5 MB; mail
+     * servers refuse emails over 10-25 MB) and the email gives the /rejects/export link instead.
+     */
+    public static final int MAX_ATTACHED_ROWS = 20_000;
+
     private final CatalogSyncProperties.Notifications cfg;
 
     public EmailNotifier(JavaMailSender mail, JsonMapper json, PartnerRepository partners, PartnerContactRepository contacts,
@@ -87,9 +92,12 @@ public class EmailNotifier {
                 return msg;
             }
             // Rows go only into the summary, and the summary goes only to this partner's own contacts.
-            List<RejectLine> lines = e.counts().getOrDefault("rejected", 0) > 0 ? rejectDetails.load(e.runId()) : List.of();
-            m.setText(RunSummaryEmail.text(e, lines), RunSummaryEmail.html(e, lines));
-            if (!lines.isEmpty()) {
+            // Counts per reason are read while the rows stream past: a 1,000,000-row file can have 250,000 rejects.
+            int rejected = e.counts().getOrDefault("rejected", 0);
+            List<RunSummaryEmail.ReasonGroup> groups = rejected > 0 ? rejectDetails.reasonGroups(e.runId()) : List.of();
+            boolean attach = !groups.isEmpty() && rejected <= MAX_ATTACHED_ROWS;
+            m.setText(RunSummaryEmail.text(e, groups, attach), RunSummaryEmail.html(e, groups, attach));
+            if (attach) {
                 // The file travels with the email: a link to /rejects/export would need the supplier to log in to our API.
                 rejectDetails.rejectsFile(e.runId())
                         .ifPresent(f -> addAttachment(m, RunSummaryEmail.attachmentName(e), f));

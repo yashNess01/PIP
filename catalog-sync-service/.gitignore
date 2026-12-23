@@ -7,9 +7,16 @@ data/
 .DS_Store
 _to_delete/
 
+# client job: settings with API keys, and logs
+client-job/clients/*.conf
+client-job/logs/
+
 # local run (scripts/local)
 rejects.csv
 rejects-fixed.csv
 trigger-paperco.json
 catalog-sync-aws.env
 *.env.aws
+
+# 1,000,000-row test files are about 142 MB each: GitHub refuses files over 100 MB. Make them with make_million_rows.py
+sample-files/one-million/*.csv

@@ -1,6 +1,6 @@
 # Catalog Sync Service: ER Diagram
 
-[Technical specification](technical-specification.md) · [High-level architecture](high-level-architecture.md) · [Call flows](call-flow.md) · [ER diagram](er-diagram.md)
+[Call flows](call-flow.md) · [ER diagram](er-diagram.md) · Design and demo: `Catalog-Sync-Service-High-Level-Design.docx`, `Catalog-Sync-Service-Demo-v3.docx`
 
 Version 1.4 · December 2026 · MySQL 8.4, InnoDB, utf8mb4, DATETIME(3) in UTC, Flyway migrations.
 
@@ -143,7 +143,6 @@ erDiagram
     bigint partner_id FK
   }
 ```
-<sub>Rendered image: [images/09-er.png](images/09-er.png)</sub>
 
 ## Tables
 
@@ -168,4 +167,4 @@ erDiagram
 - `CHECK (discontinue_date >= launch_date)` on product (when both are set), the database twin of R-DATE-ORDER.
 - Upserts compare `record_hash`, so unchanged products are not rewritten; a price change writes one `product_price_history` row.
 - Product rows reference runs by id without foreign keys, so purging old runs never blocks on products. Rejected records cascade with their run.
-- Full DDL for product, sync_run, rejected_record and partner_contact is in section 14.1 of the [technical specification](technical-specification.md#141-core-ddl).
+- Full DDL for product, sync_run, rejected_record and partner_contact is in [db/migration/V1__create_schema.sql](../db/migration/V1__create_schema.sql).

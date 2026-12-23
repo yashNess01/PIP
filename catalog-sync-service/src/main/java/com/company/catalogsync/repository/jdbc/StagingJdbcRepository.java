@@ -54,9 +54,14 @@ public class StagingJdbcRepository {
         MapSqlParameterSource p = new MapSqlParameterSource("runId", runId)
                 .addValue("gtins", gtins.isEmpty() ? List.of("") : gtins)
                 .addValue("skus", skus.isEmpty() ? List.of("") : skus);
+        // Two index lookups joined with UNION, not "gtin IN (...) OR partner_sku IN (...)": with OR, MySQL reads every
+        // row already staged for the run, once per chunk, which makes a 1,000,000-row file take hours.
         return named.query("""
                 SELECT row_num, gtin, partner_sku, record_hash, state FROM staging_record
-                WHERE run_id = :runId AND (gtin IN (:gtins) OR partner_sku IN (:skus))
+                WHERE run_id = :runId AND gtin IN (:gtins)
+                UNION
+                SELECT row_num, gtin, partner_sku, record_hash, state FROM staging_record
+                WHERE run_id = :runId AND partner_sku IN (:skus)
                 """, p, (rs, i) -> new StagedKey(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4),
                 StagingState.fromDb(rs.getString(5))));
     }
@@ -148,7 +153,19 @@ public class StagingJdbcRepository {
                 runId, StagingState.VALID.dbValue(), afterRowNum, limit);
     }
 
+    /**
+     * Removes the run's staged rows in slices of DELETE_SLICE, each its own short statement, so a 1,000,000-row run
+     * does not hold one huge transaction (undo log, locks, replication lag).
+     */
     public int deleteRun(long runId) {
-        return jdbc.update("DELETE FROM staging_record WHERE run_id = ?", runId);
+        int total = 0;
+        int n;
+        do {
+            n = jdbc.update("DELETE FROM staging_record WHERE run_id = ? ORDER BY row_num LIMIT " + DELETE_SLICE, runId);
+            total += n;
+        } while (n == DELETE_SLICE);
+        return total;
     }
+
+    static final int DELETE_SLICE = 10_000;
 }

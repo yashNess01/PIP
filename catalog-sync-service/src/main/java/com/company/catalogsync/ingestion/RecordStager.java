@@ -216,11 +216,20 @@ public class RecordStager {
             rejectRows.add(rejectRow(ctx, r.rowNum(), r.gtin(), r.sku(), List.of(reason.apply(r)), r.raw(),
                     info == null ? null : info.id()));
         }
-        tx.executeWithoutResult(s -> {
-            rejects.insertBatch(rejectRows);
-            staging.deleteRows(ctx.runId(), rows.stream().map(RowToReject::rowNum).toList());
-        });
+        // One short transaction per slice: a big file can have many conflicting rows.
+        for (int from = 0; from < rows.size(); from += MOVE_SLICE) {
+            int to = Math.min(from + MOVE_SLICE, rows.size());
+            List<RejectRow> rejectSlice = rejectRows.subList(from, to);
+            List<Integer> rowNums = rows.subList(from, to).stream().map(RowToReject::rowNum).toList();
+            tx.executeWithoutResult(s -> {
+                rejects.insertBatch(rejectSlice);
+                staging.deleteRows(ctx.runId(), rowNums);
+            });
+            runService.heartbeat(ctx);
+        }
     }
+
+    private static final int MOVE_SLICE = 1000;
 
     private RejectRow rejectRow(RunContext ctx, int rowNum, String gtin, String sku, List<Violation> violations,
                                 String raw, Long previousRejectId) {

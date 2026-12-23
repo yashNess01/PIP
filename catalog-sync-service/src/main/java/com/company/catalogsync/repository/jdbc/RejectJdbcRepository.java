@@ -14,8 +14,11 @@ import java.sql.Types;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Bulk access to rejected_record. All write SQL for this table is in this class. */
 @Repository
@@ -104,8 +107,9 @@ public class RejectJdbcRepository {
     }
 
     /**
-     * Most frequent reason codes of a run, counting every reason of every row. Counted in Java (a run has at most
-     * 10,000 rows) instead of with JSON_TABLE, so the query also runs on MySQL 5.7.
+     * Most frequent reason codes of a run, counting every reason of every row. Counted in Java while the rows stream
+     * past (only the counts stay in memory, so this works for a 1,000,000-row run too) instead of with JSON_TABLE,
+     * so the query also runs on MySQL 5.7.
      */
     public List<ReasonCount> topReasons(long runId, int limit) {
         Map<String, Long> counts = new HashMap<>();
@@ -123,6 +127,28 @@ public class RejectJdbcRepository {
                 .limit(limit)
                 .map(e -> new ReasonCount(e.getKey(), e.getValue()))
                 .toList();
+    }
+
+    /**
+     * For each reason code, the number of rejected rows that have it (a row counts once per code), in the order the
+     * codes first appear in the file. Streams the rows, so only the counts are kept in memory.
+     */
+    public Map<String, Integer> rowsPerReason(long runId) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        jdbc.query("SELECT primary_reason_code, reasons FROM rejected_record WHERE run_id = ? ORDER BY row_num", rs -> {
+            Set<String> codes = new LinkedHashSet<>();
+            for (JsonNode reason : json.readTree(rs.getString(2))) {
+                String code = reason.path("code").asString(null);
+                if (code != null) {
+                    codes.add(code);
+                }
+            }
+            if (codes.isEmpty()) {
+                codes.add(rs.getString(1));
+            }
+            codes.forEach(c -> counts.merge(c, 1, Integer::sum));
+        }, runId);
+        return counts;
     }
 
     public Map<Resolution, Long> resolutionCounts(long runId) {

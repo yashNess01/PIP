@@ -31,8 +31,8 @@ spring:
     baseline-version: 0         # ...below V1, so V1-V5 still run; they skip whatever already exists
   servlet:
     multipart:
-      max-file-size: 5MB          # upload limit (design 20.3)
-      max-request-size: 6MB
+      max-file-size: 200MB        # upload limit: a 1,000,000-row CSV is about 150-170 MB; keep equal to catalog-sync.limits.upload-max
+      max-request-size: 201MB     # the file plus the other form fields
   mail:
     host: ${SMTP_HOST:localhost}
     port: ${SMTP_PORT:1025}
@@ -93,16 +93,25 @@ catalog-sync:
   schedule:
     nightly-cron: "${NIGHTLY_CRON:-}"   # "-" = off: client-job/ starts the loads from outside. Built-in job at 02:00 IST: NIGHTLY_CRON="0 0 2 * * *"  NIGHTLY_CRON="0 */2 * * * *"
   scheduling:
-    enabled: true
+    enabled: true                   # false = NO scheduled job at all in this instance (pulls, emails, crash recovery, clean-up)
+  jobs:                             # times of the jobs inside the application (cron: second minute hour day month weekday, IST)
+    outbox-relay-every: 10s                       # sends waiting emails
+    stale-run-check-every: 5m                     # crashed runs -> FAILED (ABANDONED) + one auto retry; keep well under retention.stale-run-after
+    reject-cleanup-cron: "0 30 3 * * *"           # daily 03:30, rejects older than retention.rejects
+    staging-cleanup-cron: "0 45 3 * * *"          # daily 03:45, staging rows, sent emails, raw files
+    inactive-product-purge-cron: "0 0 4 * * SUN"  # Sunday 04:00, products switched off longer than retention.inactive
+    run-history-purge-cron: "0 30 4 1 * *"        # 1st of month 04:30, runs older than retention.runs
+    rotated-key-cleanup-cron: "0 15 * * * *"      # hourly at :15, old keys after rotation
+    # A job can be switched off alone with "-" (e.g. inactive-product-purge-cron: "-"). Changes need a restart.
   folder:
     mode: ${FOLDER_MODE:SCHEDULED}  # SCHEDULED (nightly) or POLLING
     poll-interval: ${FOLDER_POLL_INTERVAL:30s}
     root: ${FOLDER_ROOT:data/inbound}
     stable-for: ${FOLDER_STABLE_FOR:10s}
   limits:
-    upload-max: 5MB
-    file-max: 10MB
-    max-rows: 10000
+    upload-max: 200MB               # REST upload (1,000,000 rows of about 160 bytes = about 155 MB)
+    file-max: 250MB                 # folder, S3 and partner API files
+    max-rows: 1000000               # client requirement: up to 1 million rows per file (the code allows at most 1,000,000)
     chunk-size: 1000
     promote-batch: 500
     max-row-bytes: 65536
@@ -125,10 +134,10 @@ catalog-sync:
     at-most-for: 2h
     at-least-for: 1m
   retention:
-    rejects: 90d
-    staging: 7d
+    rejects: 7d                     # was 90d: rejected rows older than 7 days are deleted
+    staging: 7d                     # staging rows of finished runs older than 7 days (QUARANTINED kept)
     inactive: 180d
-    runs: 365d                      # run history kept 12 months
+    runs: 7d                        # was 365d: run history kept 7 days (also deletes its file hash, see README)
     raw: 400d
     stale-run-after: 10m
     rotated-key-grace: ${ROTATED_KEY_GRACE:7d}   # after POST /api-clients/{id}/rotate the previous key keeps working this long

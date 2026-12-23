@@ -196,7 +196,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException e, HttpHeaders headers,
                                                                           HttpStatusCode status, WebRequest request) {
-        return widen(problem(400, "FILE_TOO_LARGE", "File too large", "Only .csv files up to 5 MB are accepted (F-SIZE)", req(request), Map.of()));
+        // The limit is spring.servlet.multipart.max-file-size; Spring passes it on, so the message never goes out of date.
+        long max = e.getMaxUploadSize();
+        String limit = max > 0 ? " up to " + max / (1024 * 1024) + " MB" : "";
+        return widen(problem(400, "FILE_TOO_LARGE", "File too large", "Only .csv files" + limit + " are accepted (F-SIZE)", req(request), Map.of()));
     }
 
     /** Every other framework error (method not allowed, unsupported media type, ...): our format, code and log line. */
