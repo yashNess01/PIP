@@ -1,0 +1,16 @@
+$kind: http-request
+description: |-
+  Logs out the email + password user whose token is in {{token}} (run 'Login with email and password' first). Every token of this user stops working, on every device; log in again for a new one.
+  With an API-key token (e.g. the main OPERATOR or ADMIN token): 400 LOGOUT_NOT_SUPPORTED. After logout, {{token}} is cleared, so the next request logs in again as the main OPERATOR.
+url: "http://localhost:8080/api/v1/auth/logout"
+method: POST
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('logged out', () => pm.response.to.have.status(200));
+      if (pm.response.code === 200) {
+        pm.collectionVariables.set('token', '');
+        pm.collectionVariables.set('tokenExpiresAt', 0);
+      }
+    language: text/javascript
+order: 7000

@@ -159,3 +159,6 @@ catalog-sync:
     region: ap-south-1
   security:
     public-docs: true
+    users:                          # people who log in with email + password (POST /api/v1/auth/login)
+      reset-link: ${RESET_LINK:http://localhost:3000/reset-password?token=}   # the UI page that opens the reset email link
+      reset-token-ttl: 30m          # a reset link works once, this long

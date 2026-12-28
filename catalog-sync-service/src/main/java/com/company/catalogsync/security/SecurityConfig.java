@@ -1,6 +1,7 @@
 package com.company.catalogsync.security;
 
 import com.company.catalogsync.repository.ApiClientRepository;
+import com.company.catalogsync.repository.AppUserRepository;
 import com.company.catalogsync.repository.PartnerRepository;
 
 import jakarta.servlet.DispatcherType;
@@ -14,6 +15,8 @@ import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
@@ -30,7 +33,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain api(HttpSecurity http, ApiClientRepository clients, PartnerRepository partners,
+    public SecurityFilterChain api(HttpSecurity http, ApiClientRepository clients, PartnerRepository partners, AppUserRepository users,
                                    TransactionTemplate tx, ProblemWriter problems, ObjectProvider<JwtDecoder> jwtDecoder,
                                    @Value("${catalog-sync.security.public-docs:true}") boolean publicDocs) throws Exception {
         http.csrf(c -> c.disable())
@@ -50,6 +53,9 @@ public class SecurityConfig {
                     a.requestMatchers("/error").permitAll();
                     // built-in token issuer (only mapped when catalog-sync.security.token-issuer.enabled=true)
                     a.requestMatchers(HttpMethod.POST, "/api/v1/auth/token").permitAll();
+                    // email + password login for people (same issuer); each checks the password or reset token itself
+                    a.requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/first-password",
+                            "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password").permitAll();
                     // local partner API stub (only mapped when catalog-sync.partner-api-stub.enabled=true); checks its own key
                     a.requestMatchers(HttpMethod.GET, "/stub/partners/**").permitAll();
                     a.anyRequest().authenticated();
@@ -63,11 +69,17 @@ public class SecurityConfig {
                 .addFilterBefore(new ApiKeyAuthenticationFilter(clients, tx, problems), BearerTokenAuthenticationFilter.class);
         if (jwtDecoder.getIfAvailable() != null) {
             http.oauth2ResourceServer(o -> o
-                    .jwt(j -> j.jwtAuthenticationConverter(new JwtPrincipalConverter(partners)))
+                    .jwt(j -> j.jwtAuthenticationConverter(new JwtPrincipalConverter(partners, users)))
                     .authenticationEntryPoint((req, res, ex) -> problems.write(req, res, 401, "INVALID_TOKEN",
                             "Invalid token", ex.getMessage())));
         }
         return http.build();
+    }
+
+    /** BCrypt (cost 10) for the passwords of login users; API keys keep their SHA-256 hash. */
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 
     @Bean

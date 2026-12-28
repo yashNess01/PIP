@@ -1,0 +1,11 @@
+$kind: http-request
+description: Allows a disabled user to log in again. Uses {{newUserEmail}}.
+url: "http://localhost:8080/api/v1/users/{{newUserEmail}}/enable"
+method: POST
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      pm.test('user is enabled', () => pm.expect(pm.response.json().enabled).to.eql(true));
+    language: text/javascript
+order: 4000

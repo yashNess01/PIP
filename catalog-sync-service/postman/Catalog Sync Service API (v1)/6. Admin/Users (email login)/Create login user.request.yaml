@@ -1,0 +1,27 @@
+$kind: http-request
+description: |-
+  ADMIN creates a person's login. The temporary password is shown once (saved to {{newUserTempPassword}}, email to {{newUserEmail}}); give it to the person, who must replace it with '0. Auth > Set first password'.
+  Role ADMIN, OPERATOR, VIEWER or PARTNER (PARTNER needs partnerCode). A fresh email is generated each time. 409 USER_EXISTS for an email that already has a login.
+url: "http://localhost:8080/api/v1/users"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{newUserEmail}}",
+      "name": "Postman test user",
+      "role": "PARTNER",
+      "partnerCode": "AMBIENT"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set('newUserEmail', 'user' + Date.now() + '@local.test');
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('status is 201', () => pm.response.to.have.status(201));
+      if (pm.response.code === 201) { pm.collectionVariables.set('newUserTempPassword', pm.response.json().temporaryPassword); }
+    language: text/javascript
+order: 1000

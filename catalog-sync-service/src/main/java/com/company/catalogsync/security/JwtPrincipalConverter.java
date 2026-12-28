@@ -1,6 +1,8 @@
 package com.company.catalogsync.security;
 
 import com.company.catalogsync.enums.Role;
+import com.company.catalogsync.entity.AppUserEntity;
+import com.company.catalogsync.repository.AppUserRepository;
 import com.company.catalogsync.repository.PartnerRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -9,6 +11,7 @@ import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.oauth2.jwt.Jwt;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -25,6 +28,7 @@ public class JwtPrincipalConverter implements Converter<Jwt, AbstractAuthenticat
 
     private static final List<Role> PRECEDENCE = List.of(Role.ADMIN, Role.OPERATOR, Role.VIEWER, Role.PARTNER);
     private final PartnerRepository partners;
+    private final AppUserRepository users;
 
     @Override
     public AbstractAuthenticationToken convert(Jwt jwt) {
@@ -43,7 +47,34 @@ public class JwtPrincipalConverter implements Converter<Jwt, AbstractAuthenticat
                     .orElseThrow(() -> new BadCredentialsException("PARTNER token without a known partner_code"));
         }
         String name = Optional.ofNullable(jwt.getClaimAsString("preferred_username")).orElse(jwt.getSubject());
-        return new CatalogAuthentication(new CatalogPrincipal(name, role, partnerId, "jwt"));
+        if ("password".equals(jwt.getClaimAsString("auth"))) {
+            checkUserStillAllowed(jwt);
+        }
+        String authType = "password".equals(jwt.getClaimAsString("auth")) ? "password" : "jwt";
+        return new CatalogAuthentication(new CatalogPrincipal(name, role, partnerId, authType));
+    }
+
+    /**
+     * A token from email login is checked against app_user on every call: refused when the user was deleted or
+     * disabled, when the password changed after the token was issued (admin reset or "forgot password"), or when the
+     * user logged out after it was issued.
+     */
+    private void checkUserStillAllowed(Jwt jwt) {
+        AppUserEntity u = users.findByEmail(jwt.getSubject())
+                .orElseThrow(() -> new BadCredentialsException("This user no longer exists"));
+        if (!u.isEnabled()) {
+            throw new BadCredentialsException("This user is disabled");
+        }
+        Instant issued = jwt.getIssuedAt();
+        Instant changed = u.getPasswordChangedAt();
+        // compared in whole seconds: the token's iat has no milliseconds
+        if (issued != null && changed != null && issued.getEpochSecond() < changed.getEpochSecond()) {
+            throw new BadCredentialsException("The password changed after this token was issued; log in again");
+        }
+        Instant validAfter = u.getTokensValidAfter();
+        if (issued != null && validAfter != null && issued.getEpochSecond() < validAfter.getEpochSecond()) {
+            throw new BadCredentialsException("You logged out; log in again");
+        }
     }
 
     private static void addAll(List<String> target, Object claim) {

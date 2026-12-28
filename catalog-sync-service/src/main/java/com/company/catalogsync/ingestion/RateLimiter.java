@@ -36,6 +36,19 @@ public class RateLimiter {
         consume("dryrun:" + partnerCode, limits.dryRunsPerPartnerPerHour(), Duration.ofHours(1));
     }
 
+    /** Login and first-password tries: 10 per minute per email, so passwords can't be guessed quickly. */
+    public void checkLogin(String email) {
+        consume("login:" + email, LOGINS_PER_MINUTE, Duration.ofMinutes(1));
+    }
+
+    /** Forgot-password emails: 5 per hour per email, so nobody can flood an inbox. */
+    public void checkPasswordReset(String email) {
+        consume("reset:" + email, RESETS_PER_HOUR, Duration.ofHours(1));
+    }
+
+    static final int LOGINS_PER_MINUTE = 10;
+    static final int RESETS_PER_HOUR = 5;
+
     private void consume(String key, int capacity, Duration period) {
         if (capacity <= 0) {
             return;

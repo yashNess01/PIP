@@ -1,0 +1,3 @@
+$kind: collection
+description: "People who log in with email + password (a UI). Scripts keep using API keys."
+order: 9000

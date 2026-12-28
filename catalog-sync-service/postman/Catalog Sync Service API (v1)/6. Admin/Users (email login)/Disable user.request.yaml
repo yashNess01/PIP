@@ -1,0 +1,13 @@
+$kind: http-request
+description: |-
+  Blocks the user's login (403 USER_DISABLED) and makes a token they already have stop working at its next call (401 INVALID_TOKEN).
+  Uses {{newUserEmail}} from 'Create login user'; put any email in the URL instead. 404 unknown email, 409 CANNOT_CHANGE_OWN_USER.
+url: "http://localhost:8080/api/v1/users/{{newUserEmail}}/disable"
+method: POST
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      pm.test('user is disabled', () => pm.expect(pm.response.json().enabled).to.eql(false));
+    language: text/javascript
+order: 3000

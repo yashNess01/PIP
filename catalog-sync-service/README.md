@@ -281,6 +281,35 @@ in that instance, including emails and crash recovery (used by the integration t
 `retention.*`. Deleting a run also deletes its file hash (`ingested_file`), so after `retention.runs` the same file
 can be loaded again. To test a clean-up job now, set its cron to `"0 */2 * * * *"` (every 2 minutes) and restart.
 
+## People: email + password login
+
+Scripts and partner systems use **API keys**. People (a UI) log in with **email + password**. Both get the same JWT,
+so roles (ADMIN, OPERATOR, VIEWER, PARTNER) and partner rules are the same.
+
+| Step | Endpoint | Notes |
+|---|---|---|
+| Admin creates the user | `POST /api/v1/users` (ADMIN) | answer shows a **temporary password once**; only its BCrypt hash is stored |
+| User sets own password | `POST /api/v1/auth/first-password` | email, temporary password, new password, confirm password; answers "Password changed successfully" with a JWT |
+| Log in | `POST /api/v1/auth/login` | `{"email","password"}` gives the JWT; send it as `Authorization: Bearer ...` |
+| Forgot password | `POST /api/v1/auth/forgot-password` | always 202; emails a link valid 30 min, one use (only its SHA-256 is stored) |
+| Reset password | `POST /api/v1/auth/reset-password` | token from the email + new password |
+| Log out | `POST /api/v1/auth/logout` (Bearer token from login) | ends every token of that user, on every device; API-key logins get 400 `LOGOUT_NOT_SUPPORTED` |
+| List users | `GET /api/v1/users` (ADMIN) | no passwords |
+| Disable / enable | `POST /api/v1/users/{email}/disable`, `/enable` (ADMIN) | disabled: login 403 `USER_DISABLED` |
+| Admin resets a password | `POST /api/v1/users/{email}/reset-password` (ADMIN) | new temporary password shown once; must be changed at next login |
+| Delete | `DELETE /api/v1/users/{email}` (ADMIN) | 204; reset links go too |
+
+Passwords: 10-64 characters, at least one letter and one digit, not the email. Wrong email and wrong password get the
+same 401 answer. 10 login tries a minute and 5 reset emails an hour per email (then 429). Tables: `app_user`,
+`password_reset_token` (`db/migration/V6__app_users.sql`). Local test users (seed): `admin@local.test` / `Admin@12345`,
+`operator@local.test` / `Operator@12345`, `ambient@local.test` / `Ambient@12345` (PARTNER AMBIENT),
+`new.user@local.test` / `Temp@12345` (must set a new password first). Postman: `0. Auth` and `6. Admin > Users`.
+
+A token from email login is checked against `app_user` on every call: it stops working at once when the user is
+disabled or deleted, when the password changed after it was issued, or when the user logged out. An admin can't disable or delete their own
+login (409 `CANNOT_CHANGE_OWN_USER`). Not built yet: account lock after wrong tries, change password while logged in. On AWS with Cognito this endpoint
+set is off, like `/auth/token`.
+
 ## Emails
 
 Emails are sent per run, so ten files give up to ten summaries. They are queued in the `notification` table and sent within about 10 seconds.

@@ -12,4 +12,7 @@ SOURCE migration/V2__enum_check_constraints.sql;
 SOURCE migration/V3__seed_reason_codes.sql;
 SOURCE migration/V4__rename_feed_type_delta_to_partial.sql;
 SOURCE migration/V5__upload_confirmation.sql;
+SOURCE migration/V6__app_users.sql;
+SOURCE migration/V7__user_logout.sql;
 SOURCE seed/R__local_sample_data.sql;
+SOURCE seed/R__local_users.sql;
